@@ -9,8 +9,6 @@
     ],
     "dropped_constant": [],
     "rows_before": 90836,
-    "rows_used": 90836,
-    "n_asteroids": 27423,
-    "n_positive_rows": 8840
+    "rows_used": 90836
   }
 }
