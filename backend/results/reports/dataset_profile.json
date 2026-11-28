@@ -1,0 +1,19 @@
+{
+  "n_rows": 90836,
+  "n_unique_ids": 27423,
+  "n_missing_cells": 0,
+  "n_exact_duplicates": 0,
+  "hazardous_row_counts": {
+    "False": 81996,
+    "True": 8840
+  },
+  "hazardous_row_pct": 9.73,
+  "ids_occurring_more_than_once": 15902,
+  "rows_in_repeated_ids": 79315,
+  "unique_hazardous_asteroids": 2173,
+  "labels_consistent_per_id": true,
+  "constant_columns": [
+    "orbiting_body",
+    "sentry_object"
+  ]
+}
