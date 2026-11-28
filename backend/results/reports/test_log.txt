@@ -1,0 +1,29 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /content/drive/MyDrive/ASTRION
+plugins: platformdirs-4.14.3, anyio-4.16.0, typeguard-4.6.0, langsmith-0.14.17
+collecting ... collected 20 items
+
+tests/test_backend.py::test_dataset_loading PASSED                       [  5%]
+tests/test_backend.py::test_db_insert_retrieve_no_duplicates PASSED      [ 10%]
+tests/test_backend.py::test_invalid_id_rejected PASSED                   [ 15%]
+tests/test_backend.py::test_api_success PASSED                           [ 20%]
+tests/test_backend.py::test_api_failures_handled PASSED                  [ 25%]
+tests/test_backend.py::test_api_blocked_not_retried PASSED               [ 30%]
+tests/test_backend.py::test_object_mismatch_rejected PASSED              [ 35%]
+tests/test_backend.py::test_spkid_normalization PASSED                   [ 40%]
+tests/test_backend.py::test_name_matching PASSED                         [ 45%]
+tests/test_backend.py::test_feature_engineering_valid_and_no_id PASSED   [ 50%]
+tests/test_backend.py::test_constant_ratio_dropped_in_config_E PASSED    [ 55%]
+tests/test_backend.py::test_group_split_no_overlap PASSED                [ 60%]
+tests/test_backend.py::test_models_train[logreg] PASSED                  [ 65%]
+tests/test_backend.py::test_models_train[rf] PASSED                      [ 70%]
+tests/test_backend.py::test_models_train[xgb] PASSED                     [ 75%]
+tests/test_backend.py::test_models_train[lgbm] PASSED                    [ 80%]
+tests/test_backend.py::test_artifact_roundtrip_and_schema PASSED         [ 85%]
+tests/test_backend.py::test_classify_structure_and_errors PASSED         [ 90%]
+tests/test_backend.py::test_fallback_flagged_when_D_missing PASSED       [ 95%]
+tests/test_backend.py::test_missing_orbital_not_fabricated SKIPPED (...) [100%]
+
+======================== 19 passed, 1 skipped in 19.87s ========================

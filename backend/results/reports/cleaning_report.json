@@ -1,0 +1,11 @@
+{
+  "dropped_constant_columns": [
+    "orbiting_body",
+    "sentry_object"
+  ],
+  "exact_duplicates_removed": 0,
+  "rows_before": 90836,
+  "rows_after": 90836,
+  "units_note": "relative_velocity km/h, miss_distance km (checked from value ranges)",
+  "orbital_asteroids_available": 0
+}

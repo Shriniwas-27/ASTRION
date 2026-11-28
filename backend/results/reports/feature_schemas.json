@@ -1,0 +1,16 @@
+{
+  "A": {
+    "config": "A",
+    "features": [
+      "est_diameter_min",
+      "est_diameter_max",
+      "relative_velocity",
+      "miss_distance"
+    ],
+    "dropped_constant": [],
+    "rows_before": 90836,
+    "rows_used": 90836,
+    "n_asteroids": 27423,
+    "n_positive_rows": 8840
+  }
+}
