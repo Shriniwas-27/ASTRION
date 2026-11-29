@@ -26,4 +26,4 @@ tests/test_backend.py::test_classify_structure_and_errors PASSED         [ 90%]
 tests/test_backend.py::test_fallback_flagged_when_D_missing PASSED       [ 95%]
 tests/test_backend.py::test_missing_orbital_not_fabricated SKIPPED (...) [100%]
 
-======================== 19 passed, 1 skipped in 19.87s ========================
+======================== 19 passed, 1 skipped in 7.31s =========================

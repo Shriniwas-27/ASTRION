@@ -88,3 +88,9 @@ Log: results/reports/test_log.txt.
 ## 14. How to run
 Set ASTRION_HOME to the project folder, install requirements.txt, then import prediction from src/.
 The raw file must be data/raw/neo.csv.
+
+
+## 15. Clean Environment Verification (29 Nov 2026)
+- Successfully tested the `ASTRION_handoff.zip` on a fresh Colab environment without mounting Google Drive.
+- Prediction test on Asteroid 2138175 returned `status: ok`, `model: xgb`, `probability: 0.7759`.
+- Test suite is portable (uses `ASTRION_HOME`) and passes with 19 passed, 1 skipped.

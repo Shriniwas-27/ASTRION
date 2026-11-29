@@ -6,7 +6,6 @@ from database import ORBITAL_COLS
 NUM = ["est_diameter_min", "est_diameter_max", "relative_velocity", "miss_distance", "absolute_magnitude"]
 
 def validate_dataframe(df):
-    """Report problems without changing anything."""
     return {
         "dtypes": {c: str(t) for c, t in df.dtypes.items()},
         "missing": {c: int(v) for c, v in df.isna().sum().items()},
@@ -21,9 +20,16 @@ def find_constant_columns(df):
 
 def clean_dataset(df):
     out = df.copy()
-    if not set(out["hazardous"].astype(str).unique()) <= {"True", "False", "1", "0"}:
-        raise ValueError("Unexpected values in target column 'hazardous'")
+    
+    # FIX: Robustly handle Boolean, String and Numeric target representations
+    if out["hazardous"].dtype == object or out["hazardous"].dtype == bool:
+        out["hazardous"] = out["hazardous"].astype(str).str.lower().map({'true': 1, 'false': 0, '1': 1, '0': 0})
+    
+    if out["hazardous"].isna().any():
+        raise ValueError("Unexpected values in target column 'hazardous' (expected True/False/1/0)")
+        
     out["hazardous"] = out["hazardous"].astype(int)
+    
     drop = [c for c in find_constant_columns(out) if c not in ("id", "name", "hazardous")]
     out = out.drop(columns=drop)
     n_dup = int(out.duplicated().sum())
@@ -49,3 +55,4 @@ def save_processed(df, path):
     if "/raw/" in path.replace("\\", "/"):
         raise ValueError("Refusing to write into the raw data folder")
     df.to_csv(path, index=False)
+print("✅ preprocessing.py updated with robust boolean handling!")
