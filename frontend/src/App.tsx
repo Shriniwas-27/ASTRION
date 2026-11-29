@@ -254,7 +254,7 @@ export function App() {
         </div>
       </div>
       <footer className="stitch-footer">
-        <span>© 2025 ASTRION ASTROPHYSICAL INTELLIGENCE ARCHIVE // RESEARCH PROTOTYPE</span>
+        <span>© 2026 ASTRION ASTROPHYSICAL INTELLIGENCE ARCHIVE // RESEARCH PROTOTYPE</span>
         <span><b>SYS_NODE: ALPHA-7</b> <strong>STATUS: NOMINAL</strong></span>
       </footer>
     </div>
