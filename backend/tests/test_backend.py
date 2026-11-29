@@ -12,21 +12,13 @@ import requests
 
 # ---------------------------------------------------------------------------
 # PORTABLE PATH FIX
-# Resolve backend paths relative to this test file.
-#
-# __file__ -> backend/tests/test_backend.py
-# parents[0] -> backend/tests/
-# parents[1] -> backend/
 # ---------------------------------------------------------------------------
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 _SRC = _BACKEND_ROOT / "src"
 
-# Use the backend directory as the default project root.
-# Preserve ASTRION_HOME if the user has explicitly configured it.
 os.environ.setdefault("ASTRION_HOME", str(_BACKEND_ROOT))
 
-# Make backend/src importable regardless of the working directory.
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
@@ -61,15 +53,8 @@ def _has_model(cfg: str) -> bool:
     """
     Return True only when the required model artifact and production
     database are available.
-
-    The best model name is obtained through the existing model-selection
-    function, which uses the experiment records.
-
-    This helper does not retrain models and never raises during test
-    collection.
     """
     try:
-        # A model-dependent prediction test also requires the production DB.
         if not _has_db():
             return False
 
@@ -78,7 +63,6 @@ def _has_model(cfg: str) -> bool:
         if not experiments_path.is_file():
             return False
 
-        # Use the project's existing model-selection logic.
         best_name = mt.select_best_model(cfg)
 
         if not best_name:
@@ -100,8 +84,6 @@ def _has_model(cfg: str) -> bool:
     except (OSError, AttributeError, KeyError, TypeError, ValueError):
         return False
     except Exception:
-        # Missing or incompatible local artifacts should not break
-        # test collection.
         return False
 
 
@@ -185,7 +167,7 @@ SBDB_OK = {
 
 
 # ---------------------------------------------------------------------------
-# TESTS
+# DATASET AND DATABASE TESTS
 # ---------------------------------------------------------------------------
 
 @pytest.mark.skipif(not HAVE_RAW, reason="neo.csv missing")
@@ -208,6 +190,7 @@ def test_db_insert_retrieve_no_duplicates(tmp_path):
         assert n1 == n2 == 6
         assert db.search_asteroid_by_id(conn, 1)["asteroid_name"] == "a"
         assert len(db.get_asteroid_records(conn, 1)) == 2
+
     finally:
         conn.close()
 
@@ -216,6 +199,47 @@ def test_invalid_id_rejected():
     with pytest.raises(ValueError):
         db.validate_asteroid_id("abc")
 
+
+def test_validate_asteroid_id_rejects_invalid_values():
+    invalid_values = [
+        "12.5",
+        "abc",
+        "",
+        None,
+        0,
+        -1,
+    ]
+
+    for value in invalid_values:
+        with pytest.raises(ValueError):
+            db.validate_asteroid_id(value)
+
+
+def test_prediction_rejects_invalid_values(tmp_path):
+    conn = db.get_connection(str(tmp_path / "prediction.db"))
+
+    try:
+        db.create_tables(conn)
+
+        # Invalid predicted class
+        with pytest.raises(ValueError):
+            db.insert_prediction(conn, 1, "missing", 2, 0.5)
+
+        # Probability greater than 1
+        with pytest.raises(ValueError):
+            db.insert_prediction(conn, 1, "missing", 1, 1.5)
+
+        # Negative probability
+        with pytest.raises(ValueError):
+            db.insert_prediction(conn, 1, "missing", 0, -0.1)
+
+    finally:
+        conn.close()
+
+
+# ---------------------------------------------------------------------------
+# API INTEGRATION TESTS
+# ---------------------------------------------------------------------------
 
 @patch("api_integration.time.sleep")
 @patch("api_integration.requests.get")
@@ -282,6 +306,10 @@ def test_name_matching():
     )
 
 
+# ---------------------------------------------------------------------------
+# FEATURE ENGINEERING TESTS
+# ---------------------------------------------------------------------------
+
 def test_feature_engineering_valid_and_no_id():
     d = fe.add_derived_features(tiny_df())
 
@@ -325,6 +353,10 @@ def test_constant_ratio_dropped_in_config_E():
 
     assert "diameter_ratio" in info["dropped_constant"]
 
+
+# ---------------------------------------------------------------------------
+# MODEL TRAINING TESTS
+# ---------------------------------------------------------------------------
 
 def test_group_split_no_overlap():
     rng = np.random.RandomState(0)
@@ -398,6 +430,10 @@ def test_artifact_roundtrip_and_schema(tmp_path, monkeypatch):
         mt.check_schema(list(reversed(list(X.columns))), meta)
 
 
+# ---------------------------------------------------------------------------
+# PREDICTION TESTS
+# ---------------------------------------------------------------------------
+
 @pytest.mark.skipif(
     not HAVE_A or not HAVE_DB,
     reason="Config A model artifact or production DB unavailable",
@@ -453,6 +489,7 @@ def test_missing_orbital_not_fabricated():
             LIMIT 1
             """
         ).fetchone()
+
     finally:
         conn.close()
 
