@@ -13,6 +13,7 @@ from imblearn.over_sampling import SMOTE
 from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
 import config, database, feature_engineering as fe
+from imblearn.pipeline import Pipeline
 
 FOLDERS = {"logreg": "logistic_regression", "rf": "random_forest", "xgb": "xgboost", "lgbm": "lightgbm"}
 
