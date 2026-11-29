@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASTRION — Near-Earth Object Hazard Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Preloader -->
+  <div id="preloader" class="preloader" aria-live="polite">
+    <div class="preloader-inner">
+      <div class="preloader-badge">
+        <span class="pulse-dot"></span>
+        <span>ASTRION TELEMETRY BUFFER</span>
+      </div>
+      <h1 class="preloader-title">Initializing Orbital Sequence</h1>
+      <div class="preloader-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="preloader-bar" class="preloader-bar-fill"></div>
+      </div>
+      <div class="preloader-meta">
+        <span id="preloader-count">0 / 280 frames</span>
+        <span id="preloader-percent">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Top HUD Bar -->
+  <header class="top-nav">
+    <a href="#top" class="brand" aria-label="ASTRION Home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">ASTRION</span>
+      <span class="brand-sub">NEO Intelligence</span>
+    </a>
+
+    <nav class="chapter-nav" aria-label="Sequence chapters">
+      <button type="button" class="chapter-pill is-active" data-target="0">01 Detection</button>
+      <button type="button" class="chapter-pill" data-target="0.30">02 Leakage-Aware ML</button>
+      <button type="button" class="chapter-pill" data-target="0.62">03 Explainability</button>
+      <button type="button" class="chapter-pill" data-target="0.99">04 Platform</button>
+    </nav>
+
+    <div class="hud-readout" aria-live="off">
+      <span class="hud-label">FRAME</span>
+      <span id="frame-counter" class="hud-value">001 / 280</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Scroll-Driven Animation Track -->
+    <section id="scroll-experience" class="scroll-experience" aria-label="Interactive scroll animation">
+      <div class="sticky-stage">
+        <canvas id="hero-canvas" aria-label="ASTRION Near-Earth Object orbital animation"></canvas>
+        <div class="stage-vignette" aria-hidden="true"></div>
+
+        <!-- Chapter 1 Overlay: Frames ~1-60 -->
+        <article class="story-card story-card--left" data-start="0.00" data-peak-start="0.02" data-peak-end="0.18" data-end="0.25">
+          <div class="story-eyebrow">
+            <span class="eyebrow-index">01</span>
+            <span>NEAR-EARTH OBJECT INTELLIGENCE</span>
+          </div>
+          <h2 class="story-heading">Physics-Informed Hazard Classification</h2>
+          <p class="story-body">
+            ASTRION investigates whether leakage-aware and explainable machine learning can classify
+            dataset-defined Near-Earth Object hazard labels while generalizing to previously unseen
+            asteroid identities.
+          </p>
+          <div class="story-metrics">
+            <div class="metric-chip">
+              <span class="metric-value">90,836</span>
+              <span class="metric-label">Observations</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-value">27,423</span>
+              <span class="metric-label">Unique Asteroids</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Chapter 2 Overlay: Frames ~65-145 -->
+        <article class="story-card story-card--left" data-start="0.24" data-peak-start="0.30" data-peak-end="0.48" data-end="0.56">
+          <div class="story-eyebrow">
+            <span class="eyebrow-index">02</span>
+            <span>LEAKAGE-AWARE METHODOLOGY</span>
+          </div>
+          <h2 class="story-heading">Beyond Target &amp; Identity Leakage</h2>
+          <p class="story-body">
+            Repeated observations of the same asteroid are strictly isolated via asteroid-ID-grouped
+            splits, comparing definition-inclusive features against leakage-controlled configurations
+            across Logistic Regression, Random Forest, XGBoost, and LightGBM.
+          </p>
+          <div class="story-tags">
+            <span>Asteroid-ID Grouping</span>
+            <span>Training-Fold Preprocessing</span>
+            <span>PR-AUC &amp; Recall</span>
+          </div>
+        </article>
+
+        <!-- Chapter 3 Overlay: Frames ~150-225 -->
+        <article class="story-card story-card--bottom-left" data-start="0.54" data-peak-start="0.60" data-peak-end="0.76" data-end="0.83">
+          <div class="story-eyebrow">
+            <span class="eyebrow-index">03</span>
+            <span>EXPLAINABLE AI &amp; UNCERTAINTY</span>
+          </div>
+          <h2 class="story-heading">SHAP Attribution &amp; Probability Calibration</h2>
+          <p class="story-body">
+            Model outputs are paired with SHAP feature explanations, reliability diagrams, Brier
+            scores, and predictive entropy. Dataset hazard classifications reflect historical labels,
+            not future collision probabilities.
+          </p>
+          <div class="story-tags">
+            <span>SHAP Explainability</span>
+            <span>Reliability Diagrams</span>
+            <span>Predictive Entropy</span>
+          </div>
+        </article>
+
+        <!-- Chapter 4 Overlay: Frames ~240-280 (leaves center ASTRION wordmark clear) -->
+        <div class="reveal-footer" data-start="0.84" data-peak-start="0.90" data-peak-end="1.00" data-end="1.05">
+          <p class="reveal-subtitle">
+            Near-Earth Object Hazard Intelligence Platform
+          </p>
+          <a href="/?view=dashboard" target="_top" class="reveal-cta">
+            <span>Explore ASTRION</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 3.5V12.5M8 12.5L4 8.5M8 12.5L12 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Right-Side Progress Rail -->
+        <aside class="progress-rail" aria-label="Scroll progress">
+          <div class="rail-track">
+            <div id="rail-fill" class="rail-fill"></div>
+          </div>
+          <div class="rail-dots">
+            <button type="button" class="rail-dot is-active" data-target="0" aria-label="Jump to Detection"></button>
+            <button type="button" class="rail-dot" data-target="0.33" aria-label="Jump to Leakage-Aware ML"></button>
+            <button type="button" class="rail-dot" data-target="0.66" aria-label="Jump to Explainability"></button>
+            <button type="button" class="rail-dot" data-target="0.99" aria-label="Jump to ASTRION Reveal"></button>
+          </div>
+        </aside>
+
+        <!-- Initial Scroll Cue -->
+        <div id="scroll-cue" class="scroll-cue" aria-hidden="true">
+          <span class="mouse-icon">
+            <span class="mouse-wheel"></span>
+          </span>
+          <span>Scroll down to animate sequence</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Post-Scroll Research Summary -->
+    <section id="platform-summary" class="summary-section">
+      <div class="summary-container">
+        <header class="summary-header">
+          <span class="summary-badge">RESEARCH TRANSPARENCY &amp; ARCHITECTURE</span>
+          <h2>ASTRION Research Overview</h2>
+          <p>
+            ASTRION is a research-oriented platform evaluating whether physics-informed, leakage-aware,
+            and explainable machine learning can classify Near-Earth Object hazard labels and
+            generalize to unseen asteroid identities.
+          </p>
+        </header>
+
+        <div class="stats-grid" aria-label="Original dataset statistics">
+          <div class="stat-card">
+            <span class="stat-label">Total Observations</span>
+            <strong class="stat-number">90,836</strong>
+            <span class="stat-note">Original CSV (neo (3).csv)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Unique Asteroid IDs</span>
+            <strong class="stat-number">27,423</strong>
+            <span class="stat-note">Grouped for leakage control</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Hazardous-Labelled</span>
+            <strong class="stat-number">8,840</strong>
+            <span class="stat-note">Dataset-defined hazard class</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Non-Hazardous</span>
+            <strong class="stat-number">81,996</strong>
+            <span class="stat-note">Class imbalance baseline</span>
+          </div>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <h3>Model Suite</h3>
+            <p>
+              Benchmarks Logistic Regression, Random Forest, XGBoost, and LightGBM using PR-AUC,
+              hazardous-class precision/recall, ROC-AUC, F1-score, and balanced accuracy.
+            </p>
+          </div>
+          <div class="pillar-card">
+            <h3>Leakage Audit</h3>
+            <p>
+              Separates identity leakage via asteroid-ID-grouped splits and investigates
+              target-definition leakage from absolute magnitude (H) and MOID.
+            </p>
+          </div>
+          <div class="pillar-card">
+            <h3>Data Source Status</h3>
+            <ul class="source-list">
+              <li><span>Original Project CSV</span><span class="status-pill status-available">Available</span></li>
+              <li><span>NASA/JPL SBDB</span><span class="status-pill status-pending">Not integrated</span></li>
+              <li><span>NASA/JPL CAD</span><span class="status-pill status-pending">Not integrated</span></li>
+              <li><span>ESA NEOCC</span><span class="status-pill status-pending">Not integrated</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <footer class="summary-footer">
+          <p class="disclaimer">
+            Statistics reflect the original static research dataset rather than live NASA feeds.
+            Hazard classifications are not asteroid impact probabilities.
+          </p>
+          <div class="summary-actions">
+            <a href="/?view=dashboard" target="_top" class="replay-btn">Explore ASTRION</a>
+            <a href="#top" class="replay-btn" id="replay-btn">Replay Scroll Sequence ↑</a>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
