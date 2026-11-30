@@ -1,0 +1,43 @@
+{
+  "model_id": "rf_A_v1",
+  "model_name": "rf",
+  "model_version": "v1",
+  "feature_configuration": "A",
+  "feature_names": [
+    "est_diameter_min",
+    "est_diameter_max",
+    "relative_velocity",
+    "miss_distance"
+  ],
+  "training_data_path": "C:\\Users\\amarj\\OneDrive\\Desktop\\ASTRION\\backend/data/processed/model_dataset.csv",
+  "training_data_sha256": "ef8d20d0731d2a976b591c0eceff11581eed7bb214fe6e2d5d13b80dfb32df48",
+  "parameters": {
+    "clf__n_estimators": 250,
+    "clf__min_samples_leaf": 5,
+    "clf__max_depth": 10
+  },
+  "random_seed": 42,
+  "trained_at": "2026-11-29T17:39:31+00:00",
+  "evaluation_method": "group split; tuning with group-aware 3-fold CV; imbalance=class_weight",
+  "imbalance_method": "class_weight",
+  "threshold": 0.4836724426500014,
+  "cv_pr_auc": 0.4882807950991213,
+  "test_metrics": {
+    "accuracy": 0.7956296785557023,
+    "precision": 0.31940575673166205,
+    "recall": 0.9728506787330317,
+    "f1": 0.48091709772123586,
+    "roc_auc": 0.9099172794117647,
+    "pr_auc": 0.47829956148902203,
+    "true_negatives": 12735,
+    "false_positives": 3665,
+    "false_negatives": 48,
+    "true_positives": 1720
+  },
+  "artifact_path": "C:\\Users\\amarj\\OneDrive\\Desktop\\ASTRION\\backend/models/random_forest/rf_A_v1.joblib",
+  "library_versions": {
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0"
+  }
+}
