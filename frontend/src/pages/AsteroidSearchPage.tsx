@@ -299,7 +299,7 @@ export const AsteroidSearchPage: React.FC<AsteroidSearchPageProps> = ({
           </p>
           <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-400">
             ASTRION does not fabricate sample asteroid catalog rows. Load{' '}
-            <code className="text-cyan-300">neo (3).csv</code> above to search all 27,423 unique
+            <code className="text-cyan-300">neo.csv</code> above to search all 27,423 unique
             asteroid IDs and 90,836 original source observations.
           </p>
         </ResearchCard>

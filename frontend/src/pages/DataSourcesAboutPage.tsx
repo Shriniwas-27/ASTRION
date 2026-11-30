@@ -98,7 +98,7 @@ export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
               <StatusBadge label="Available" tone="emerald" />
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              Initial dataset (`neo (3).csv`) and original target labels (90,836 observations across
+              Initial dataset (`neo.csv`) and original target labels (90,836 observations across
               27,423 unique asteroid IDs).
             </p>
           </ResearchCard>
@@ -184,7 +184,7 @@ export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
                   {provenance.sha256}
                 </span>
               ) : (
-                'Unavailable until neo (3).csv is loaded'
+                'Unavailable until neo.csv is loaded'
               )
             }
             mono={Boolean(isCsvLoaded && provenance.sha256)}

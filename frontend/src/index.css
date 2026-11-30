@@ -158,7 +158,9 @@
 .stitch-content { background: #0c0a08; }
 .stitch-main { background: #0c0a08; }
 .stitch-footer { display: flex; min-height: 2.5rem; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .6rem 1rem; border-top: 1px solid #29231b; background: #14110e; color: #8a7b69; font-size: 8px; letter-spacing: .06em; }
+.stitch-footer { flex-wrap: wrap; }
 .stitch-footer span:last-child { display: flex; gap: 1rem; }
+.stitch-footer-disclaimer { flex-basis: 100%; margin: 0; padding-top: .35rem; border-top: 1px solid #29231b; color: #8a7b69; font-size: 9px; letter-spacing: .02em; line-height: 1.5; text-transform: none; }
 .stitch-footer b { color: #ffb703; font-weight: 500; }
 .stitch-footer strong { color: #ffd17a; font-weight: 500; }
 .stitch-mobilebar { border-color: #29231b; background: #100e0b; }

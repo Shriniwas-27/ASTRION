@@ -46,7 +46,7 @@ const FEATURE_CONFIGS: { key: FeatureConfigKey; title: string; description: stri
   { key: 'B', title: 'Orbital', description: 'Baseline plus verified orbital parameters when available.', features: 'Baseline + verified available orbital parameters' },
   { key: 'C', title: 'Definition-inclusive', description: 'Baseline, H, MOID, and verified available orbital parameters.', features: 'Baseline + absolute magnitude (H) · MOID · verified available orbital parameters' },
   { key: 'D', title: 'Leakage-controlled', description: 'Physical and verified orbital features; H and MOID are excluded. Default configuration.', features: 'Baseline + verified available orbital parameters · excludes H and MOID' },
-  { key: 'E', title: 'Physics-informed', description: 'Config D plus validated physics-inspired derived features when implemented.', features: 'Config D + validated derived features (currently unavailable)' },
+  { key: 'E', title: 'Physics-informed', description: 'Config D plus derived physics features.', features: 'Config D + derived physics features (not yet available in this form)' },
 ];
 
 export const HazardClassificationPage: React.FC<HazardClassificationPageProps> = ({

@@ -90,7 +90,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <ResearchCard className="border-cyan-500/20">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Total observations</span>
+              <span>Total observations (row-level)</span>
               <Layers className="h-4 w-4 text-cyan-400" />
             </div>
             <p className="mt-2 text-2xl font-bold text-white">
@@ -103,20 +103,21 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
 
           <ResearchCard className="border-violet-500/20">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Unique asteroid IDs</span>
+              <span>Unique asteroids (asteroid-level)</span>
               <Globe2 className="h-4 w-4 text-violet-400" />
             </div>
             <p className="mt-2 text-2xl font-bold text-white">
               <AnimatedCounter value={uniqueIds} />
             </p>
             <p className="mt-1 text-[11px] text-slate-400">
-              Distinct object identities grouped by asteroid ID
+              Distinct asteroid IDs · {REFERENCE_DATASET_AUDIT.hazardousAsteroids.toLocaleString('en-US')}{' '}
+              hazardous ({REFERENCE_DATASET_AUDIT.hazardousAsteroidPercent.toFixed(2)}% of asteroids)
             </p>
           </ResearchCard>
 
           <ResearchCard className="border-amber-500/20">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Hazardous-labelled observations</span>
+              <span>Hazardous-labelled observations (row-level)</span>
               <Radar className="h-4 w-4 text-amber-400" />
             </div>
             <p className="mt-2 text-2xl font-bold text-amber-200">
@@ -129,7 +130,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
 
           <ResearchCard className="border-emerald-500/20">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Non-hazardous observations</span>
+              <span>Non-hazardous observations (row-level)</span>
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
             </div>
             <p className="mt-2 text-2xl font-bold text-emerald-200">
@@ -148,11 +149,14 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         <ResearchCard>
           <SectionHeader
             title="Dataset Class Distribution"
-            subtitle="Observation-level target balance from the original project dataset (neo (3).csv)."
+            subtitle="Target balance shown separately for observations (rows) and for unique asteroids, from the original project dataset (neo.csv)."
             badge={<StatusBadge label="Original Dataset" tone="cyan" />}
           />
 
           <div className="space-y-4">
+            <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+              Observation-level (rows)
+            </p>
             <div>
               <div className="mb-1.5 flex items-center justify-between text-xs">
                 <span className="font-medium text-slate-200">Non-hazardous observations</span>
@@ -184,11 +188,52 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             </div>
           </div>
 
+          <div className="mt-6 space-y-4">
+            <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+              Asteroid-level (unique asteroid IDs · reference audit)
+            </p>
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <span className="font-medium text-slate-200">Non-hazardous asteroids</span>
+                <span className="font-mono-tabular text-slate-300">
+                  {REFERENCE_DATASET_AUDIT.nonHazardousAsteroids.toLocaleString('en-US')} (
+                  {REFERENCE_DATASET_AUDIT.nonHazardousAsteroidPercent.toFixed(2)}%)
+                </span>
+              </div>
+              <div className="h-3.5 w-full overflow-hidden rounded-full bg-slate-900/90 ring-1 ring-slate-800">
+                <div
+                  className="animate-bar-grow h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-500"
+                  style={{ width: `${REFERENCE_DATASET_AUDIT.nonHazardousAsteroidPercent}%` }}
+                />
+              </div>
+            </div>
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <span className="font-medium text-amber-200">Hazardous-labelled asteroids</span>
+                <span className="font-mono-tabular text-amber-300">
+                  {REFERENCE_DATASET_AUDIT.hazardousAsteroids.toLocaleString('en-US')} (
+                  {REFERENCE_DATASET_AUDIT.hazardousAsteroidPercent.toFixed(2)}%)
+                </span>
+              </div>
+              <div className="h-3.5 w-full overflow-hidden rounded-full bg-slate-900/90 ring-1 ring-slate-800">
+                <div
+                  className="animate-bar-grow h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500"
+                  style={{ width: `${REFERENCE_DATASET_AUDIT.hazardousAsteroidPercent}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
           <div className="mt-5">
             <ScientificNotice>
-              Approximately {hazardousPct.toFixed(2)}% of observations carry a dataset-defined
-              hazardous label. This prevalence reflects class imbalance in the source dataset—not
-              an asteroid collision or impact probability.
+              Approximately {hazardousPct.toFixed(2)}% of observations (rows) carry a
+              dataset-defined hazardous label, while {REFERENCE_DATASET_AUDIT.hazardousAsteroidPercent.toFixed(2)}%
+              of unique asteroids ({REFERENCE_DATASET_AUDIT.hazardousAsteroids.toLocaleString('en-US')} of{' '}
+              {REFERENCE_DATASET_AUDIT.uniqueAsteroidIds.toLocaleString('en-US')}) are hazardous-labelled.
+              Each asteroid has a consistent hazard label across all of its observations, so the
+              two percentages describe different units and are not interchangeable. This
+              prevalence reflects class imbalance in the source dataset—not an asteroid collision
+              or impact probability.
             </ScientificNotice>
           </div>
         </ResearchCard>
@@ -315,7 +360,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           <div className="space-y-2.5">
             {[
               {
-                name: 'Original Project CSV (neo (3).csv)',
+                name: 'Original Project CSV (neo.csv)',
                 desc: 'Initial dataset observations and target labels',
                 status: isLoaded ? 'Loaded in browser session' : 'Awaiting original CSV file',
                 tone: isLoaded ? ('emerald' as const) : ('amber' as const),

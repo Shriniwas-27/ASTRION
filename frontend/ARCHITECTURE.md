@@ -11,4 +11,4 @@
 
 ## Verified project state
 
-The active root has no `neo (3).csv`, no backend source/API, no model artifacts, and no environment secrets. CSV exploration is available through local file upload once the source CSV is placed in the project or selected in the UI. Predictions, computed SHAP values, orbital catalog lookups, metrics, and calibration results stay unavailable until real services/artifacts are connected.
+The active root has no `neo.csv`, no backend source/API, no model artifacts, and no environment secrets. CSV exploration is available through local file upload once the source CSV is placed in the project or selected in the UI. Predictions, computed SHAP values, orbital catalog lookups, metrics, and calibration results stay unavailable until real services/artifacts are connected.

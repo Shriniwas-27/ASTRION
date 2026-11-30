@@ -65,7 +65,7 @@ export const DatasetLoaderBanner: React.FC<DatasetLoaderBannerProps> = ({
                   ? `Original CSV loaded: ${provenance.fileName}`
                   : isError
                     ? 'Failed to load original CSV'
-                    : 'Original project dataset (`neo (3).csv`) not yet loaded in browser'}
+                    : 'Original project dataset (`neo.csv`) not yet loaded in browser'}
             </p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
               {isError
@@ -73,8 +73,8 @@ export const DatasetLoaderBanner: React.FC<DatasetLoaderBannerProps> = ({
                 : isLoaded
                   ? `${provenance.totalObservations?.toLocaleString('en-US')} observations · ${provenance.uniqueAsteroidCount?.toLocaleString('en-US')} unique asteroid IDs · ${provenance.conflictingIdCount ?? 0} conflicting IDs`
                   : compact
-                    ? 'Load `neo (3).csv` from your machine (or stage it in `public/data/neo (3).csv`) to browse actual records without modifying the source file.'
-                    : 'To inspect real records, search all 27,423 unique asteroid IDs, and verify the raw SHA-256 checksum from file bytes, load `neo (3).csv` directly or stage it under `public/data/neo (3).csv`.'}
+                    ? 'Load `neo.csv` from your machine (or stage it in `public/data/neo.csv`) to browse actual records without modifying the source file.'
+                    : 'To inspect real records, search all 27,423 unique asteroid IDs, and verify the raw SHA-256 checksum from file bytes, load `neo.csv` directly or stage it under `public/data/neo.csv`.'}
             </p>
           </div>
         </div>
@@ -86,7 +86,7 @@ export const DatasetLoaderBanner: React.FC<DatasetLoaderBannerProps> = ({
           className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3.5 py-2 text-xs font-medium text-cyan-200 transition hover:bg-cyan-500/25 disabled:opacity-50"
         >
           <FileUp className="h-3.5 w-3.5" />
-          {isLoaded ? 'Reload CSV' : 'Load neo (3).csv'}
+          {isLoaded ? 'Reload CSV' : 'Load neo.csv'}
         </button>
       </div>
     </div>

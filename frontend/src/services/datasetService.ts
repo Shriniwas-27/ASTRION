@@ -230,12 +230,11 @@ export async function parseNeoCsvBuffer(
 }
 
 /**
- * Attempts to fetch a placed original CSV from `/data/neo (3).csv` or `/data/neo.csv`.
+ * Attempts to fetch a placed original CSV from `/data/neo.csv`.
  * Returns null cleanly if no static CSV file has been staged yet.
  */
 export async function tryLoadStaticDatasetCsv(): Promise<ParsedDatasetResult | null> {
   const candidates = [
-    { url: '/data/neo%20(3).csv', name: 'neo (3).csv' },
     { url: '/data/neo.csv', name: 'neo.csv' },
   ];
 

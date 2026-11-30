@@ -10,6 +10,7 @@ import { ModelPerformancePage } from './pages/ModelPerformancePage';
 import { OrbitalVisualizationPage } from './pages/OrbitalVisualizationPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { UncertaintyAnalysisPage } from './pages/UncertaintyAnalysisPage';
+import { PROJECT_DISCLAIMER } from './data/researchMetadata';
 import {
   parseNeoCsvBuffer,
   tryLoadStaticDatasetCsv,
@@ -70,7 +71,7 @@ export function App() {
     };
   }, []);
 
-  // Attempt automatic load if `public/data/neo (3).csv` or `public/data/neo.csv` is staged
+  // Attempt automatic load if `public/data/neo.csv` is staged
   useEffect(() => {
     if (!isDashboard) return;
     let cancelled = false;
@@ -223,7 +224,7 @@ export function App() {
 
       <div className="stitch-subbar">
         <div className="stitch-subtitle"><strong>⌁ ASTRION</strong><span>//</span> RESEARCH WORKSTATION [SYS_NODE: ALPHA-7] <span>//</span> <em>ORBITAL DATA: NOT INTEGRATED</em></div>
-        <div className="stitch-subtitle stitch-dataset-state"><Database size={13} /> DATASET: NEO (3).CSV — {provenance.importStatus === 'loaded' ? 'LOADED' : 'AWAITING FILE'} <span>//</span> <strong>LEAKAGE CONTROL: ACTIVE</strong></div>
+        <div className="stitch-subtitle stitch-dataset-state"><Database size={13} /> DATASET: NEO.CSV — {provenance.importStatus === 'loaded' ? 'LOADED' : 'AWAITING FILE'} <span>//</span> <strong>LEAKAGE CONTROL: ACTIVE</strong></div>
         <div className="stitch-subbar-actions">
           <a href="/?view=landing"><ArrowLeft size={14} /> Cinematic Landing</a>
           <span><i /> FRONTEND PROTOTYPE ACTIVE</span>
@@ -256,6 +257,7 @@ export function App() {
       <footer className="stitch-footer">
         <span>© 2026 ASTRION ASTROPHYSICAL INTELLIGENCE ARCHIVE // RESEARCH PROTOTYPE</span>
         <span><b>SYS_NODE: ALPHA-7</b> <strong>STATUS: NOMINAL</strong></span>
+        <p className="stitch-footer-disclaimer">{PROJECT_DISCLAIMER}</p>
       </footer>
     </div>
   );
