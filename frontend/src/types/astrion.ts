@@ -31,7 +31,7 @@ export type ExperimentStatus = 'planned' | 'running' | 'completed' | 'failed';
 export type SourceIntegrationStatus = 'Available' | 'In progress' | 'Planned' | 'Not integrated' | 'Not connected' | 'Awaiting file';
 
 /**
- * Exact raw observation row preserved from the original project CSV (`neo (3).csv`).
+ * Exact raw observation row preserved from the original project CSV (`neo.csv`).
  * Units directly match the source CSV without implicit conversion:
  * - estDiameterMin / estDiameterMax: kilometres (km)
  * - relativeVelocity: km/s
@@ -92,6 +92,7 @@ export interface FeatureConfigSpec {
   name: string;
   shortLabel: string;
   description: string;
+  trainingStatus: 'trained' | 'planned';
   includesHAndMoid: boolean;
   includedFeatures: string[];
   excludedFeatures: string[];

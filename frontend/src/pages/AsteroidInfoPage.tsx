@@ -342,7 +342,7 @@ export const AsteroidInfoPage: React.FC<AsteroidInfoPageProps> = ({
           <div>
             <KeyValueRow
               label="Dataset file"
-              value={provenance.fileName ?? 'neo (3).csv'}
+              value={provenance.fileName ?? 'neo.csv'}
               mono
             />
             <KeyValueRow

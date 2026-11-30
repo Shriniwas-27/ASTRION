@@ -36,6 +36,19 @@ const STATUS_BADGES: Record<ExperimentStatus, { label: string; tone: 'slate' | '
   failed: { label: 'Failed experiment', tone: 'rose' },
 };
 
+/** Describes whether a configuration contains H and/or MOID, from its feature list. */
+function describeHMoid(cfg: { includedFeatures: string[] }) {
+  const hasH = cfg.includedFeatures.some((f) => f.includes('absolute_magnitude'));
+  const hasMoid = cfg.includedFeatures.some((f) => f.includes('MOID'));
+  if (hasH && hasMoid) {
+    return { short: 'Includes H & MOID', badge: 'Definition-inclusive (contains H/MOID)', includesAny: true };
+  }
+  if (hasMoid) {
+    return { short: 'Includes MOID · excludes H', badge: 'Contains MOID (H excluded)', includesAny: true };
+  }
+  return { short: 'Excludes H & MOID', badge: 'Leakage-safe against H/MOID', includesAny: false };
+}
+
 export const ModelPerformancePage: React.FC<ModelPerformancePageProps> = ({
   provenance,
 }) => {
@@ -98,9 +111,7 @@ export const ModelPerformancePage: React.FC<ModelPerformancePageProps> = ({
                   <span className="text-xs font-semibold text-white">{cfg.name}</span>
                 </div>
                 <p className="mt-1 text-[11px] leading-snug text-slate-400">
-                  {cfg.includesHAndMoid
-                    ? 'Includes H & MOID'
-                    : 'Excludes H & MOID'}
+                  {describeHMoid(cfg).short}
                 </p>
               </button>
             );
@@ -111,12 +122,8 @@ export const ModelPerformancePage: React.FC<ModelPerformancePageProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xs font-semibold text-cyan-200">{activeConfigSpec.name}</h3>
             <StatusBadge
-              label={
-                activeConfigSpec.includesHAndMoid
-                  ? 'Definition-inclusive (contains H/MOID)'
-                  : 'Leakage-safe against H/MOID'
-              }
-              tone={activeConfigSpec.includesHAndMoid ? 'violet' : 'cyan'}
+              label={describeHMoid(activeConfigSpec).badge}
+              tone={describeHMoid(activeConfigSpec).includesAny ? 'violet' : 'cyan'}
             />
           </div>
           <p className="mt-1.5 text-xs text-slate-300">{activeConfigSpec.description}</p>
@@ -328,7 +335,7 @@ export const ModelPerformancePage: React.FC<ModelPerformancePageProps> = ({
               mono={Boolean(provenance.sha256)}
               muted={!provenance.sha256}
             />
-            <KeyValueRow label="Dataset revision" value={provenance.fileName ?? 'neo (3).csv'} mono />
+            <KeyValueRow label="Dataset revision" value={provenance.fileName ?? 'neo.csv'} mono />
             <KeyValueRow label="Split strategy" value="StratifiedGroupKFold (planned)" />
             <KeyValueRow label="Grouping key" value="id (Original asteroid ID)" mono />
             <KeyValueRow label="Selected feature configuration" value={activeConfigSpec.name} />

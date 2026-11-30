@@ -21,7 +21,7 @@ describe('ASTRION CSV Data Integrity & Leakage Safeguards', () => {
 
   it('parses single-observation, multi-observation, hazardous, non-hazardous, and missing-value rows verbatim', async () => {
     const buffer = toArrayBuffer(sampleCsv);
-    const parsed = await parseNeoCsvBuffer(buffer, 'neo (3).csv', 'local-file');
+    const parsed = await parseNeoCsvBuffer(buffer, 'neo.csv', 'local-file');
 
     expect(parsed.provenance.totalObservations).toBe(4);
     expect(parsed.provenance.uniqueAsteroidCount).toBe(3);
