@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  convertKmSToKmH,
-  formatExactNumber,
-  parseNeoCsvBuffer,
-} from './datasetService';
+import { formatExactNumber, parseNeoCsvBuffer } from './datasetService';
 import { buildClassificationPayload, requestHazardClassification } from './backendApi';
+import { FEATURE_CONFIGURATIONS } from '../data/researchMetadata';
 
 function toArrayBuffer(text: string): ArrayBuffer {
   return new TextEncoder().encode(text).buffer;
@@ -21,7 +18,7 @@ describe('ASTRION CSV Data Integrity & Leakage Safeguards', () => {
 
   it('parses single-observation, multi-observation, hazardous, non-hazardous, and missing-value rows verbatim', async () => {
     const buffer = toArrayBuffer(sampleCsv);
-    const parsed = await parseNeoCsvBuffer(buffer, 'neo.csv', 'local-file');
+    const parsed = await parseNeoCsvBuffer(buffer, 'neo (3).csv', 'local-file');
 
     expect(parsed.provenance.totalObservations).toBe(4);
     expect(parsed.provenance.uniqueAsteroidCount).toBe(3);
@@ -37,6 +34,7 @@ describe('ASTRION CSV Data Integrity & Leakage Safeguards', () => {
     expect(eros?.hazardousLabel).toBe(false);
     expect(eros?.observations[0].sourceRowIndex).toBe(1);
     expect(eros?.observations[0].relativeVelocity).toBeCloseTo(5.5786191875, 8);
+    expect(eros?.observations[0].relativeVelocity).not.toBeCloseTo(5.5786191875 * 3600, 2);
     expect(eros?.observations[1].sourceRowIndex).toBe(2);
     expect(eros?.observations[1].relativeVelocity).toBeCloseTo(6.12, 8);
 
@@ -44,6 +42,7 @@ describe('ASTRION CSV Data Integrity & Leakage Safeguards', () => {
     const apollo = parsed.asteroidById.get('2001862');
     expect(apollo?.observationCount).toBe(1);
     expect(apollo?.hazardousLabel).toBe(true);
+    expect(FEATURE_CONFIGURATIONS.flatMap((config) => config.includedFeatures).filter((feature) => feature.includes('relative_velocity')).every((feature) => feature.includes('km/h'))).toBe(true);
 
     // Missing / NaN fields remain null -> "Not available"
     const missing = parsed.asteroidById.get('3999999');
@@ -75,11 +74,6 @@ describe('ASTRION CSV Data Integrity & Leakage Safeguards', () => {
     );
     expect(parsed.asteroids[0].id).toBe('123');
     expect(parsed.asteroids[0].name).toBe('Not available');
-  });
-
-  it('converts km/s to km/h explicitly without altering source km/s', () => {
-    expect(convertKmSToKmH(10)).toBe(36000);
-    expect(convertKmSToKmH(null)).toBeNull();
   });
 
   it('excludes H and MOID in leakage-controlled classification payload and refuses fake predictions', async () => {

@@ -24,6 +24,8 @@ import {
   REFERENCE_DATASET_AUDIT,
 } from '../data/researchMetadata';
 import {
+  BackendConnectionStatus,
+  DatasetStatsResponse,
   DatasetProvenance,
   PageId,
   SelectedRecordState,
@@ -34,6 +36,10 @@ interface OverviewPageProps {
   selection: SelectedRecordState;
   onUploadFile: (file: File) => void;
   onNavigate: (page: PageId) => void;
+  backendStatus: BackendConnectionStatus;
+  backendStats: DatasetStatsResponse | null;
+  backendStatsLoading: boolean;
+  backendStatsError: string | null;
 }
 
 export const OverviewPage: React.FC<OverviewPageProps> = ({
@@ -41,6 +47,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
   selection,
   onUploadFile,
   onNavigate,
+  backendStatus,
+  backendStats,
+  backendStatsLoading,
+  backendStatsError,
 }) => {
   const isLoaded = provenance.importStatus === 'loaded';
   const totalObs = provenance.totalObservations ?? REFERENCE_DATASET_AUDIT.totalObservations;
@@ -71,10 +81,23 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           </div>
           <div className="stitch-overview-status">
             <span className="stitch-status-pip" />
-            {isLoaded ? 'Original dataset loaded · backend integration pending' : 'Original dataset awaiting file · backend integration pending'}
+            {isLoaded ? `Original CSV loaded · backend ${backendStatus}` : `Reference CSV audit · backend ${backendStatus}`}
           </div>
         </div>
       </section>
+
+      <ResearchCard>
+        <SectionHeader title="Live backend catalogue statistics" subtitle="Counts returned by the integrated backend SQLite catalogue; kept separate from local CSV and reference-audit figures below." badge={<StatusBadge label="BACKEND SQLITE" tone="violet" />} />
+        {backendStatsLoading ? <p role="status" className="text-xs text-slate-400">Loading backend catalogue statistics…</p> : backendStats ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {[
+            ['Observations', backendStats.stats.n_observations],
+            ['Unique asteroids', backendStats.stats.n_asteroids],
+            ['Hazardous-labelled asteroids', backendStats.stats.n_hazardous_asteroids],
+            ['Orbital records', backendStats.stats.n_orbital_records],
+            ['Close-approach records', backendStats.stats.n_close_approach_records],
+          ].map(([label, value]) => <div key={String(label)} className="rounded-lg border border-slate-800 bg-slate-950/40 p-3"><p className="text-[10px] uppercase tracking-wide text-slate-500">{label}</p><p className="mt-1 font-mono-tabular text-lg text-slate-100">{Number(value).toLocaleString('en-US')}</p><p className="text-[10px] text-slate-500">Backend SQLite</p></div>)}
+        </div> : <p role="status" className="text-xs text-amber-200">Backend catalogue statistics unavailable{backendStatsError ? `: ${backendStatsError}` : '.'} Historical and CSV reference content remains available separately.</p>}
+      </ResearchCard>
 
       {/* Verified Original Dataset Statistics */}
       <div>
@@ -90,7 +113,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <ResearchCard className="border-cyan-500/20">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Total observations (row-level)</span>
+              <span>Total observations</span>
               <Layers className="h-4 w-4 text-cyan-400" />
             </div>
             <p className="mt-2 text-2xl font-bold text-white">
@@ -103,21 +126,20 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
 
           <ResearchCard className="border-violet-500/20">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Unique asteroids (asteroid-level)</span>
+              <span>Unique asteroid IDs</span>
               <Globe2 className="h-4 w-4 text-violet-400" />
             </div>
             <p className="mt-2 text-2xl font-bold text-white">
               <AnimatedCounter value={uniqueIds} />
             </p>
             <p className="mt-1 text-[11px] text-slate-400">
-              Distinct asteroid IDs · {REFERENCE_DATASET_AUDIT.hazardousAsteroids.toLocaleString('en-US')}{' '}
-              hazardous ({REFERENCE_DATASET_AUDIT.hazardousAsteroidPercent.toFixed(2)}% of asteroids)
+              Distinct object identities grouped by asteroid ID
             </p>
           </ResearchCard>
 
           <ResearchCard className="border-amber-500/20">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Hazardous-labelled observations (row-level)</span>
+              <span>Hazardous-labelled observations</span>
               <Radar className="h-4 w-4 text-amber-400" />
             </div>
             <p className="mt-2 text-2xl font-bold text-amber-200">
@@ -130,7 +152,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
 
           <ResearchCard className="border-emerald-500/20">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Non-hazardous observations (row-level)</span>
+              <span>Non-hazardous observations</span>
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
             </div>
             <p className="mt-2 text-2xl font-bold text-emerald-200">
@@ -149,14 +171,11 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         <ResearchCard>
           <SectionHeader
             title="Dataset Class Distribution"
-            subtitle="Target balance shown separately for observations (rows) and for unique asteroids, from the original project dataset (neo.csv)."
+            subtitle="Observation-level target balance from the original project dataset (neo (3).csv)."
             badge={<StatusBadge label="Original Dataset" tone="cyan" />}
           />
 
           <div className="space-y-4">
-            <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-              Observation-level (rows)
-            </p>
             <div>
               <div className="mb-1.5 flex items-center justify-between text-xs">
                 <span className="font-medium text-slate-200">Non-hazardous observations</span>
@@ -188,52 +207,11 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             </div>
           </div>
 
-          <div className="mt-6 space-y-4">
-            <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-              Asteroid-level (unique asteroid IDs · reference audit)
-            </p>
-            <div>
-              <div className="mb-1.5 flex items-center justify-between text-xs">
-                <span className="font-medium text-slate-200">Non-hazardous asteroids</span>
-                <span className="font-mono-tabular text-slate-300">
-                  {REFERENCE_DATASET_AUDIT.nonHazardousAsteroids.toLocaleString('en-US')} (
-                  {REFERENCE_DATASET_AUDIT.nonHazardousAsteroidPercent.toFixed(2)}%)
-                </span>
-              </div>
-              <div className="h-3.5 w-full overflow-hidden rounded-full bg-slate-900/90 ring-1 ring-slate-800">
-                <div
-                  className="animate-bar-grow h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-500"
-                  style={{ width: `${REFERENCE_DATASET_AUDIT.nonHazardousAsteroidPercent}%` }}
-                />
-              </div>
-            </div>
-            <div>
-              <div className="mb-1.5 flex items-center justify-between text-xs">
-                <span className="font-medium text-amber-200">Hazardous-labelled asteroids</span>
-                <span className="font-mono-tabular text-amber-300">
-                  {REFERENCE_DATASET_AUDIT.hazardousAsteroids.toLocaleString('en-US')} (
-                  {REFERENCE_DATASET_AUDIT.hazardousAsteroidPercent.toFixed(2)}%)
-                </span>
-              </div>
-              <div className="h-3.5 w-full overflow-hidden rounded-full bg-slate-900/90 ring-1 ring-slate-800">
-                <div
-                  className="animate-bar-grow h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500"
-                  style={{ width: `${REFERENCE_DATASET_AUDIT.hazardousAsteroidPercent}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
           <div className="mt-5">
             <ScientificNotice>
-              Approximately {hazardousPct.toFixed(2)}% of observations (rows) carry a
-              dataset-defined hazardous label, while {REFERENCE_DATASET_AUDIT.hazardousAsteroidPercent.toFixed(2)}%
-              of unique asteroids ({REFERENCE_DATASET_AUDIT.hazardousAsteroids.toLocaleString('en-US')} of{' '}
-              {REFERENCE_DATASET_AUDIT.uniqueAsteroidIds.toLocaleString('en-US')}) are hazardous-labelled.
-              Each asteroid has a consistent hazard label across all of its observations, so the
-              two percentages describe different units and are not interchangeable. This
-              prevalence reflects class imbalance in the source dataset—not an asteroid collision
-              or impact probability.
+              Approximately {hazardousPct.toFixed(2)}% of observations carry a dataset-defined
+              hazardous label. This prevalence reflects class imbalance in the source dataset—not
+              an asteroid collision or impact probability.
             </ScientificNotice>
           </div>
         </ResearchCard>
@@ -355,26 +333,26 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         <ResearchCard>
           <SectionHeader
             title="Data-Source Status"
-            subtitle="Current availability of dataset inputs and planned external astronomical catalogs."
+            subtitle="Availability of the local CSV, integrated backend data, and external services."
           />
           <div className="space-y-2.5">
             {[
               {
-                name: 'Original Project CSV (neo.csv)',
+                name: 'Original Project CSV (neo (3).csv)',
                 desc: 'Initial dataset observations and target labels',
                 status: isLoaded ? 'Loaded in browser session' : 'Awaiting original CSV file',
                 tone: isLoaded ? ('emerald' as const) : ('amber' as const),
               },
               {
-                name: 'NASA/JPL Small-Body Database (SBDB)',
-                desc: 'Orbital elements, reference epochs, physical parameters',
-                status: 'Planned — Not connected',
-                tone: 'slate' as const,
+                name: 'Backend SQLite asteroid catalogue',
+                desc: 'Live catalogue lookup and stored orbital data through the local API',
+                status: backendStatus === 'connected' ? 'Connected' : backendStatus === 'checking' ? 'Checking' : 'Unavailable',
+                tone: backendStatus === 'connected' ? ('emerald' as const) : ('slate' as const),
               },
               {
-                name: 'NASA/JPL Close Approach Data (CAD)',
-                desc: 'Close-approach events, distances, and relative velocities',
-                status: 'Planned — Not connected',
+                name: 'NASA/JPL SBDB / CAD external APIs',
+                desc: 'No live external requests; database provenance is shown per stored orbital record',
+                status: 'No direct live fetch',
                 tone: 'slate' as const,
               },
               {
@@ -406,9 +384,9 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       <div className="grid gap-6 lg:grid-cols-2">
         <ResearchCard>
           <SectionHeader
-            title="Model Development Status"
-            subtitle="Planned classifier architectures for the Python ML backend."
-            badge={<StatusBadge label="Training Pending" tone="amber" />}
+            title="Historical model research plans"
+            subtitle="Proposed research model comparisons, distinct from the active backend serving model."
+            badge={<StatusBadge label="RESEARCH CONTEXT" tone="amber" />}
           />
 
           <div className="space-y-2.5">

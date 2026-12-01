@@ -1,4 +1,6 @@
 # ASTRION Backend: Technical Documentation
+
+> **Integrated serving note:** Sections below preserve the legacy training/research record and may describe older Config A behavior. They are not the current API serving contract. The verified API entry point is `astrion_api.main:app`; live inference supports only `E_no_diameter_xgb_bootstrap12`, requires all model features, never silently imputes missing features, and does not fall back to Config A or D. Use `requirements-integration.txt` with Python 3.12.x (tested with 3.12.10). The API binds locally at `127.0.0.1:8001` and is not a hardened public service. See the root and frontend READMEs for setup and database provisioning.
 Author: Nirjala Sharma (backend, database, ML)
 
 ## 1. Purpose

@@ -1,0 +1,17 @@
+{
+  "model": "XGBoost",
+  "configuration": "E_no_diameter",
+  "feature_names": [
+    "relative_velocity",
+    "miss_distance",
+    "eccentricity",
+    "inclination",
+    "semi_major_axis",
+    "perihelion_distance",
+    "orbital_period",
+    "velocity_distance"
+  ],
+  "calibration": "Platt scaling on logit of mean asteroid-level ensemble score",
+  "threshold": 0.5,
+  "predictive_uncertainty": "standard deviation across 12 group-bootstrap members"
+}

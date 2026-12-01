@@ -10,7 +10,6 @@ export interface ParsedDatasetResult {
   asteroidById: Map<string, UniqueAsteroidIdentity>;
   provenance: DatasetProvenance;
 }
-
 /**
  * Computes lowercase hex SHA-256 directly from the raw CSV file bytes.
  */
@@ -230,11 +229,12 @@ export async function parseNeoCsvBuffer(
 }
 
 /**
- * Attempts to fetch a placed original CSV from `/data/neo.csv`.
+ * Attempts to fetch a placed original CSV from `/data/neo (3).csv` or `/data/neo.csv`.
  * Returns null cleanly if no static CSV file has been staged yet.
  */
 export async function tryLoadStaticDatasetCsv(): Promise<ParsedDatasetResult | null> {
   const candidates = [
+    { url: '/data/neo%20(3).csv', name: 'neo (3).csv' },
     { url: '/data/neo.csv', name: 'neo.csv' },
   ];
 
@@ -261,11 +261,4 @@ export function formatExactNumber(value: number | null | undefined, maxDecimals 
   return value.toLocaleString('en-US', {
     maximumFractionDigits: maxDecimals,
   });
-}
-
-export function convertKmSToKmH(kmPerSecond: number | null | undefined): number | null {
-  if (kmPerSecond === null || kmPerSecond === undefined || !Number.isFinite(kmPerSecond)) {
-    return null;
-  }
-  return kmPerSecond * 3600;
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ArrowRight,
   Database,
@@ -13,11 +13,11 @@ import {
   SectionHeader,
   StatusBadge,
 } from '../components/ui/ResearchCard';
+import { formatExactNumber } from '../services/datasetService';
 import {
-  convertKmSToKmH,
-  formatExactNumber,
-} from '../services/datasetService';
-import {
+  BackendAsteroidDetailsResponse,
+  BackendAsteroidOrbitResponse,
+  BackendConnectionStatus,
   DatasetProvenance,
   PageId,
   RawNeoObservation,
@@ -33,16 +33,58 @@ interface AsteroidInfoPageProps {
     observation: RawNeoObservation
   ) => void;
   onNavigate: (page: PageId) => void;
+  backendDetails: BackendAsteroidDetailsResponse | null;
+  backendAsteroidId: number | null;
+  backendOrbit: BackendAsteroidOrbitResponse | null;
+  backendOrbitLoading: boolean;
+  backendOrbitError: string | null;
+  backendStatus: BackendConnectionStatus;
 }
+
+const BackendCataloguePanel: React.FC<Pick<AsteroidInfoPageProps, 'backendDetails' | 'backendAsteroidId' | 'backendOrbit' | 'backendOrbitLoading' | 'backendOrbitError' | 'backendStatus'>> = ({ backendDetails, backendAsteroidId, backendOrbit, backendOrbitLoading, backendOrbitError, backendStatus }) => {
+  if (!backendDetails) return backendAsteroidId !== null ? <ResearchCard><p role="status" className="text-xs text-slate-300">Backend catalogue details are not available for selected asteroid {backendAsteroidId}.</p></ResearchCard> : backendStatus === 'unavailable' ? <ResearchCard><p role="status" className="text-xs text-amber-200">Backend unavailable. Local CSV information remains available independently.</p></ResearchCard> : null;
+  const orbital = backendOrbit?.orbital ?? backendDetails?.orbital ?? null;
+  const value = (n: number | null | undefined, unit = '') => n === null || n === undefined ? 'Not available' : `${formatExactNumber(n, 6)}${unit ? ` ${unit}` : ''}`;
+  return <ResearchCard>
+    <SectionHeader title="Backend Catalogue Record" subtitle="Live stored catalogue data; separate from the locally selected CSV observation." badge={<StatusBadge label="SQLite catalogue" tone="violet" />} />
+    <KeyValueRow label="Asteroid ID and name" value={`${backendDetails.asteroid_id} · ${backendDetails.name ?? 'Name unavailable'}`} mono />
+    <KeyValueRow label="Backend catalogue selection" value={backendAsteroidId === backendDetails.asteroid_id ? 'Selected for live inference' : 'Looked up; not selected'} />
+    <KeyValueRow label="Observation count" value={String(backendDetails.n_observations)} mono />
+    <div className="mt-3 overflow-x-auto">
+      <table className="w-full text-left text-[11px]">
+        <thead><tr className="border-b border-slate-800 text-slate-400"><th className="py-2 pr-3">SQLite record_id</th><th className="py-2 pr-3">Dataset label</th><th className="py-2 pr-3">Relative velocity (km/h)</th><th className="py-2">Miss distance (km)</th></tr></thead>
+        <tbody>{backendDetails.observations.map((item) => <tr key={item.record_id} className="border-b border-slate-800/60"><td className="py-2 pr-3 font-mono text-cyan-300">{item.record_id}</td><td className="py-2 pr-3">{item.hazardous_label === null ? 'Not available' : item.hazardous_label === 1 ? 'Hazardous label (1)' : 'Non-hazardous label (0)'}</td><td className="py-2 pr-3">{value(item.relative_velocity)}</td><td className="py-2">{value(item.miss_distance)}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <SectionHeader title="Stored orbital data" subtitle="Values are shown only when returned by the backend." badge={<StatusBadge label={backendOrbitLoading ? 'Loading' : orbital ? 'Available' : 'Unavailable'} tone={orbital ? 'emerald' : 'slate'} />} />
+    {backendOrbitLoading ? <p role="status" className="text-xs text-cyan-200">Loading stored orbital record…</p> : !orbital && backendDetails.orbital === null ? <p role="status" className="text-xs text-slate-400">No verified orbital record is stored for this asteroid.</p> : backendOrbitError && !orbital ? <p role="alert" className="text-xs text-amber-200">Orbital data unavailable: {backendOrbitError}</p> : !orbital ? <p role="status" className="text-xs text-slate-400">Orbital fields are unavailable.</p> : <div className="grid gap-x-5 sm:grid-cols-2">
+      <KeyValueRow label="MOID" value={value(orbital?.moid, 'AU')} />
+      <KeyValueRow label="Eccentricity" value={value(orbital?.eccentricity)} />
+      <KeyValueRow label="Inclination" value={value(orbital?.inclination, 'degrees')} />
+      <KeyValueRow label="Semi-major axis" value={value(orbital?.semi_major_axis, 'AU')} />
+      <KeyValueRow label="Perihelion distance" value={value(orbital?.perihelion_distance, 'AU')} />
+      <KeyValueRow label="Orbital period" value={value(orbital?.orbital_period, 'days')} />
+      <KeyValueRow label="Orbit epoch" value={orbital?.orbit_epoch ?? 'Not available'} />
+      <KeyValueRow label="Orbital source" value={orbital?.source ?? 'Not available'} />
+      <KeyValueRow label="Retrieved at" value={orbital?.retrieved_at ?? 'Not available'} />
+    </div>}
+    <p className="mt-2 text-[10px] text-slate-500">SQLite record IDs are database keys and are not local CSV sourceRowIndex values.</p>
+    <ScientificNotice>{backendDetails.disclaimer}</ScientificNotice>
+  </ResearchCard>;
+};
 
 export const AsteroidInfoPage: React.FC<AsteroidInfoPageProps> = ({
   provenance,
   selection,
   onSelectObservation,
   onNavigate,
+  backendDetails,
+  backendAsteroidId,
+  backendOrbit,
+  backendOrbitLoading,
+  backendOrbitError,
+  backendStatus,
 }) => {
-  const [showKmHConversion, setShowKmHConversion] = useState(false);
-
   const asteroid = selection.selectedAsteroid;
   const observation = selection.selectedObservation;
 
@@ -59,6 +101,7 @@ export const AsteroidInfoPage: React.FC<AsteroidInfoPageProps> = ({
           </p>
         </div>
 
+        <BackendCataloguePanel backendDetails={backendDetails} backendAsteroidId={backendAsteroidId} backendOrbit={backendOrbit} backendOrbitLoading={backendOrbitLoading} backendOrbitError={backendOrbitError} backendStatus={backendStatus} />
         <ResearchCard className="py-12 text-center">
           <Search className="mx-auto h-8 w-8 text-slate-500" />
           <p className="mt-3 text-sm font-semibold text-slate-200">
@@ -81,10 +124,9 @@ export const AsteroidInfoPage: React.FC<AsteroidInfoPageProps> = ({
     );
   }
 
-  const convertedKmH = convertKmSToKmH(observation.relativeVelocity);
-
   return (
     <div className="animate-page-in space-y-6">
+      <BackendCataloguePanel backendDetails={backendDetails} backendAsteroidId={backendAsteroidId} backendOrbit={backendOrbit} backendOrbitLoading={backendOrbitLoading} backendOrbitError={backendOrbitError} backendStatus={backendStatus} />
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -170,7 +212,7 @@ export const AsteroidInfoPage: React.FC<AsteroidInfoPageProps> = ({
             >
               {asteroid.observations.map((obs) => (
                 <option key={obs.sourceRowIndex} value={obs.sourceRowIndex}>
-                  CSV Row #{obs.sourceRowIndex} · v={formatExactNumber(obs.relativeVelocity, 3)} km/s
+                  CSV Row #{obs.sourceRowIndex} · v={formatExactNumber(obs.relativeVelocity, 3)} km/h
                 </option>
               ))}
             </select>
@@ -263,38 +305,17 @@ export const AsteroidInfoPage: React.FC<AsteroidInfoPageProps> = ({
       {/* Close-Approach Information + Orbital Parameters */}
       <div className="grid gap-6 lg:grid-cols-2">
         <ResearchCard>
-          <SectionHeader
-            title="Close-Approach Information"
-            subtitle="Original CSV velocity is recorded in km/s; miss distance is recorded in km."
-            action={
-              observation.relativeVelocity !== null && (
-                <button
-                  type="button"
-                  onClick={() => setShowKmHConversion((v) => !v)}
-                  className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-300 hover:text-white"
-                >
-                  {showKmHConversion ? 'Hide km/h' : 'Show explicit km/h'}
-                </button>
-              )
-            }
-          />
+          <SectionHeader title="Close-Approach Information" subtitle="Dataset relative velocity is recorded in km/h; miss distance is recorded in km." />
           <KeyValueRow
-            label="Relative velocity (original CSV)"
+            label="Relative velocity (dataset convention)"
             value={
               observation.relativeVelocity !== null
-                ? `${formatExactNumber(observation.relativeVelocity, 6)} km/s`
+                ? `${formatExactNumber(observation.relativeVelocity, 6)} km/h`
                 : 'Not available'
             }
             mono={observation.relativeVelocity !== null}
             muted={observation.relativeVelocity === null}
           />
-          {showKmHConversion && convertedKmH !== null && (
-            <KeyValueRow
-              label="Converted relative velocity (× 3,600)"
-              value={`${formatExactNumber(convertedKmH, 2)} km/h`}
-              mono
-            />
-          )}
           <KeyValueRow
             label="Miss distance"
             value={
@@ -342,7 +363,7 @@ export const AsteroidInfoPage: React.FC<AsteroidInfoPageProps> = ({
           <div>
             <KeyValueRow
               label="Dataset file"
-              value={provenance.fileName ?? 'neo.csv'}
+              value={provenance.fileName ?? 'neo (3).csv'}
               mono
             />
             <KeyValueRow

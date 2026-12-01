@@ -15,7 +15,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { DatasetProvenance, PageId, SelectedRecordState } from '../types/astrion';
+import { BackendConnectionStatus, DatasetProvenance, PageId, SelectedRecordState } from '../types/astrion';
 
 export interface NavItem {
   id: PageId;
@@ -45,9 +45,12 @@ interface SidebarProps {
   onNavigate: (page: PageId) => void;
   provenance: DatasetProvenance;
   selection: SelectedRecordState;
+  backendAsteroidId: number | null;
+  backendAsteroidName: string | null;
   onClearSelection: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  backendStatus: BackendConnectionStatus;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -55,9 +58,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNavigate,
   provenance,
   selection,
+  backendAsteroidId,
+  backendAsteroidName,
   onClearSelection,
   mobileOpen,
   onCloseMobile,
+  backendStatus,
 }) => {
   const isDatasetLoaded = provenance.importStatus === 'loaded';
 
@@ -108,12 +114,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </nav>
 
-      {/* Active Selected Asteroid Context */}
+      {/* Independent local CSV and backend catalogue selections */}
       <div className="stitch-selection border-t border-slate-800/80 px-3 py-3">
         <div className="rounded border border-slate-800 bg-slate-900/60 p-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-              Selected Record
+              Local CSV selection
             </span>
             {selection.selectedAsteroid && (
               <button
@@ -141,8 +147,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           ) : (
             <p className="mt-1 text-[11px] text-slate-500">
-              No asteroid record selected
+              No local CSV observation selected.
             </p>
+          )}
+        </div>
+        <div className="mt-2 rounded border border-slate-800 bg-slate-900/60 p-2.5">
+          <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+            Backend catalogue selection
+          </span>
+          {backendAsteroidId !== null ? (
+            <div className="mt-1.5 space-y-0.5">
+              <p className="truncate text-xs font-semibold text-slate-100">
+                {backendAsteroidName || 'Name unavailable'}
+              </p>
+              <p className="font-mono-tabular text-[11px] text-cyan-300/90">
+                Asteroid ID: {backendAsteroidId}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-1 text-[11px] text-slate-500">No backend asteroid selected.</p>
           )}
         </div>
       </div>
@@ -157,18 +180,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           />
           <div className="min-w-0">
             <p className="text-[11px] font-medium leading-snug text-slate-300">
-              {isDatasetLoaded
-                ? 'Original dataset loaded · backend integration pending'
-                : 'Awaiting original CSV · backend integration pending'}
+              {backendStatus === 'checking' ? 'Checking local backend connection' : backendStatus === 'connected' ? 'Backend connected · E_no_diameter serving model' : 'Backend unavailable · local CSV remains usable'}
             </p>
             <div className="mt-1.5 flex items-center gap-3 text-[10px] text-slate-500">
               <span className="inline-flex items-center gap-1">
                 <Database className="h-3 w-3" />
-                CSV
+                {isDatasetLoaded ? 'CSV loaded' : 'CSV optional'}
               </span>
               <span className="inline-flex items-center gap-1">
                 <Cpu className="h-3 w-3" />
-                ML Pending
+                {backendStatus === 'connected' ? 'Model ready' : backendStatus === 'checking' ? 'Checking' : 'Model offline'}
               </span>
               <span className="inline-flex items-center gap-1">
                 <Activity className="h-3 w-3" />

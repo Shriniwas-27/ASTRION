@@ -1,20 +1,13 @@
 import { FeatureConfigSpec } from '../types/astrion';
 
-export const PROJECT_DISCLAIMER =
-  'ASTRION is an academic research prototype for machine-learning-based Near-Earth Object classification. Its predictions are experimental outputs and do not represent official NASA or ESA hazard assessments or confirmed asteroid impact probabilities.';
-
 export const REFERENCE_DATASET_AUDIT = {
-  fileName: 'neo.csv',
+  fileName: 'neo (3).csv',
   totalObservations: 90836,
   uniqueAsteroidIds: 27423,
   hazardousObservations: 8840,
   nonHazardousObservations: 81996,
   hazardousPrevalencePercent: 9.73,
   nonHazardousPrevalencePercent: 90.27,
-  hazardousAsteroids: 2173,
-  nonHazardousAsteroids: 25250,
-  hazardousAsteroidPercent: 7.92,
-  nonHazardousAsteroidPercent: 92.08,
   conflictingIdsCount: 0,
 } as const;
 
@@ -25,50 +18,46 @@ export const FEATURE_CONFIGURATIONS: FeatureConfigSpec[] = [
     shortLabel: 'Baseline',
     description:
       'Uses only core physical size and close-approach kinematic measurements present in the original CSV.',
-    trainingStatus: 'trained',
     includesHAndMoid: false,
     includedFeatures: [
       'est_diameter_min (km)',
       'est_diameter_max (km)',
-      'relative_velocity (km/s)',
+      'relative_velocity (km/h)',
       'miss_distance (km)',
     ],
     excludedFeatures: ['absolute_magnitude (H)', 'MOID', 'Orbital elements'],
   },
   {
     key: 'B',
-    name: 'B — Orbital + MOID',
-    shortLabel: 'Orbital + MOID',
+    name: 'B — Orbital',
+    shortLabel: 'Orbital',
     description:
-      'Combines the baseline features (Config A) with orbital features and MOID. Absolute magnitude (H) is not included.',
-    trainingStatus: 'trained',
+      'Combines baseline features with verified available orbital parameters (requires external SBDB/CAD enrichment).',
     includesHAndMoid: false,
     includedFeatures: [
       'est_diameter_min (km)',
       'est_diameter_max (km)',
-      'relative_velocity (km/s)',
+      'relative_velocity (km/h)',
       'miss_distance (km)',
-      'Orbital features (a, e, i, Ω, ω, q, Q)',
-      'MOID',
+      'Verified available orbital parameters (a, e, i, Ω, ω, q, Q)',
     ],
-    excludedFeatures: ['absolute_magnitude (H)'],
+    excludedFeatures: ['absolute_magnitude (H)', 'MOID'],
   },
   {
     key: 'C',
     name: 'C — Definition-inclusive',
     shortLabel: 'Definition-inclusive',
     description:
-      'Extends Config B with absolute magnitude (H), so both H and MOID are present. Used to investigate reproduction of a potentially PHA-derived label definition.',
-    trainingStatus: 'trained',
+      'Includes absolute magnitude (H) and MOID alongside baseline and verified orbital parameters to investigate reproduction of a potentially PHA-derived label definition.',
     includesHAndMoid: true,
     includedFeatures: [
       'est_diameter_min (km)',
       'est_diameter_max (km)',
-      'relative_velocity (km/s)',
+      'relative_velocity (km/h)',
       'miss_distance (km)',
-      'Orbital features (a, e, i, Ω, ω, q, Q)',
-      'MOID',
       'absolute_magnitude (H)',
+      'MOID (when available)',
+      'Available verified orbital parameters',
     ],
     excludedFeatures: [],
   },
@@ -77,15 +66,14 @@ export const FEATURE_CONFIGURATIONS: FeatureConfigSpec[] = [
     name: 'D — Leakage-controlled',
     shortLabel: 'Leakage-controlled',
     description:
-      'Default research configuration: baseline features plus orbital features, strictly excluding H and MOID to avoid target-definition leakage.',
-    trainingStatus: 'trained',
+      'Historical leakage-controlled research configuration using physical and verified orbital features while excluding H and MOID to investigate target-definition leakage; it is not the live serving configuration.',
     includesHAndMoid: false,
     includedFeatures: [
       'est_diameter_min (km)',
       'est_diameter_max (km)',
-      'relative_velocity (km/s)',
+      'relative_velocity (km/h)',
       'miss_distance (km)',
-      'Orbital features (a, e, i, Ω, ω, q, Q)',
+      'Verified orbital parameters (when available)',
     ],
     excludedFeatures: ['absolute_magnitude (H)', 'MOID'],
   },
@@ -94,12 +82,11 @@ export const FEATURE_CONFIGURATIONS: FeatureConfigSpec[] = [
     name: 'E — Physics-informed',
     shortLabel: 'Physics-informed',
     description:
-      'Extends the leakage-controlled feature set (Config D) with derived physics features, without H or MOID.',
-    trainingStatus: 'trained',
+      'Extends the leakage-controlled feature set with validated physics-inspired derived features (e.g., diameter span/ratio, kinetic energy proxies) without H or MOID.',
     includesHAndMoid: false,
     includedFeatures: [
       'Leakage-controlled features (Config D)',
-      'Derived physics features',
+      'Validated physics-inspired derived features',
     ],
     excludedFeatures: ['absolute_magnitude (H)', 'MOID'],
   },
@@ -120,9 +107,9 @@ export const PLANNED_MODELS = [
   },
   {
     id: 'xgboost',
-    name: 'XGBoost',
+    name: 'Additional XGBoost research baselines',
     role: 'Regularized gradient-boosted decision trees',
-    status: 'Planned — not trained',
+    status: 'Planned comparison — not the serving ensemble',
   },
   {
     id: 'lightgbm',
@@ -136,13 +123,13 @@ export const ILLUSTRATIVE_PROJECT_ACTIVITY = [
   {
     id: 'sample-1',
     title: 'Original dataset schema & unit audit defined',
-    detail: '90,836 observations across 27,423 unique asteroid IDs documented (km, km/s, mag).',
+    detail: '90,836 observations across 27,423 unique asteroid IDs documented (km/h relative velocity, km miss distance, mag).',
     tag: 'DATASET AUDIT',
   },
   {
     id: 'sample-2',
     title: 'Leakage-controlled feature protocol specified',
-    detail: 'Configurations A–E established; H and MOID isolated from Config D default inference.',
+    detail: 'Configurations A–E documented for historical research comparison; the supported live model is E_no_diameter_xgb_bootstrap12.',
     tag: 'METHODOLOGY',
   },
   {
@@ -163,7 +150,7 @@ export const ILLUSTRATIVE_SHAP_GLOBAL = [
   { feature: 'MOID (au)', meanAbsShap: 1.42, note: 'Definition-linked feature (excluded in Config D)' },
   { feature: 'Absolute Magnitude H (mag)', meanAbsShap: 0.96, note: 'Definition-linked feature (excluded in Config D)' },
   { feature: 'Estimated Max Diameter (km)', meanAbsShap: 0.51, note: 'Physical size proxy' },
-  { feature: 'Relative Velocity (km/s)', meanAbsShap: 0.34, note: 'Encounter kinematics' },
+  { feature: 'Relative Velocity (km/h)', meanAbsShap: 0.34, note: 'Illustrative dataset-convention label; not a live explanation' },
   { feature: 'Miss Distance (km)', meanAbsShap: 0.28, note: 'Observation approach distance' },
   { feature: 'Estimated Min Diameter (km)', meanAbsShap: 0.21, note: 'Physical size lower bound' },
 ] as const;
@@ -172,7 +159,7 @@ export const ILLUSTRATIVE_SHAP_LOCAL = [
   { feature: 'MOID (au)', contribution: 1.18, direction: 'increases' as const },
   { feature: 'Absolute Magnitude H (mag)', contribution: 0.74, direction: 'increases' as const },
   { feature: 'Estimated Max Diameter (km)', contribution: 0.39, direction: 'increases' as const },
-  { feature: 'Relative Velocity (km/s)', contribution: -0.22, direction: 'decreases' as const },
+  { feature: 'Relative Velocity (km/h)', contribution: -0.22, direction: 'decreases' as const },
   { feature: 'Miss Distance (km)', contribution: -0.31, direction: 'decreases' as const },
 ] as const;
 

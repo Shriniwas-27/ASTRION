@@ -13,43 +13,67 @@ import {
   StatusBadge,
 } from '../components/ui/ResearchCard';
 import { REFERENCE_DATASET_AUDIT } from '../data/researchMetadata';
-import { DatasetProvenance } from '../types/astrion';
+import { ActiveModelResponse, ClassificationResponse, DatasetProvenance } from '../types/astrion';
 
 interface UncertaintyAnalysisPageProps {
   provenance: DatasetProvenance;
+  classificationResult: ClassificationResponse | null;
+  activeModel: ActiveModelResponse | null;
 }
 
 export const UncertaintyAnalysisPage: React.FC<UncertaintyAnalysisPageProps> = ({
   provenance,
+  classificationResult,
+  activeModel,
 }) => {
   return (
     <div className="animate-page-in space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <StatusBadge label="LAYOUT PREVIEW · NO UNCERTAINTY RESULTS YET" tone="amber" />
-            <StatusBadge label="Calibration Pending" tone="violet" />
+            <StatusBadge label="LIVE PER-ASTEROID SUMMARY" tone="amber" />
+            <StatusBadge label="Historical cohort metrics unavailable" tone="slate" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
             Probability Calibration &amp; Uncertainty Analysis
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            Scientifically rigorous probability calibration, Brier scoring, predictive entropy, and
-            planned ensemble disagreement diagnostics.
+            Live uncertainty summaries are shown only for the most recent backend classification; cohort calibration metrics remain a separate research evaluation.
           </p>
         </div>
       </div>
 
-      <ScientificNotice variant="warning" title="No Uncertainty Results Currently Available">
-        No trained or calibrated models are connected yet. Both diagnostic chart panels below
-        display awaiting states rather than synthetic sample curves or fabricated counts.
+      <ResearchCard>
+        <SectionHeader title="Latest live classification summary" subtitle="Per-asteroid response from the E_no_diameter_xgb_bootstrap12 API. Not an evaluation cohort." badge={<StatusBadge label={classificationResult ? 'LIVE RESULT' : 'NO SELECTION'} tone={classificationResult ? 'emerald' : 'slate'} />} />
+        {classificationResult ? <>
+          <KeyValueRow label="Asteroid" value={`${classificationResult.name ?? 'Name unavailable'} · ${classificationResult.asteroid_id}`} mono />
+          <KeyValueRow label="Predicted class" value={classificationResult.predicted_class} />
+          <KeyValueRow label="Stored dataset label" value={classificationResult.dataset_label === null ? 'Not available' : classificationResult.dataset_label === 1 ? 'Hazardous (1)' : 'Non-Hazardous (0)'} />
+          <KeyValueRow label="Calibrated dataset-label probability" value={`${(classificationResult.calibrated_probability * 100).toFixed(2)}%`} mono />
+          <KeyValueRow label="Classification threshold" value={`${(classificationResult.classification_threshold * 100).toFixed(1)}% · ${classificationResult.threshold_policy}`} />
+          <KeyValueRow label="Predictive entropy" value={`${classificationResult.predictive_entropy_nats.toFixed(5)} nats`} />
+          <KeyValueRow label="Ensemble disagreement standard deviation" value={classificationResult.ensemble_disagreement_std.toFixed(6)} mono />
+          <KeyValueRow label="Model" value={`${classificationResult.model_id} · ${classificationResult.ensemble_members} members`} mono />
+          <ScientificNotice variant="warning">Predictive entropy summarizes uncertainty in the binary calibrated dataset-label distribution; it is not a physical uncertainty measurement. Ensemble disagreement standard deviation describes score spread/model instability across members; it is not a calibrated confidence interval or a complete uncertainty decomposition. The calibrated value is not actual impact or collision probability.</ScientificNotice>
+        </> : <p role="status" className="rounded-lg border border-dashed border-slate-700 p-4 text-xs text-slate-400">No backend classification result is selected. Run a classification from Hazard Classification to see per-asteroid entropy and ensemble spread.</p>}
+      </ResearchCard>
+
+      <ResearchCard>
+        <SectionHeader title="Serving calibration metadata" subtitle="Active API model metadata, separate from cohort-level historical calibration evaluation." />
+        <KeyValueRow label="Serving model" value={activeModel?.model_id ?? 'Metadata unavailable'} mono />
+        <KeyValueRow label="Calibration method" value={activeModel?.calibration ?? 'Metadata unavailable'} />
+        <KeyValueRow label="Live probability target" value="Dataset-defined hazardous/PHA label; not actual impact probability" />
+      </ResearchCard>
+
+      <ScientificNotice variant="warning" title="Research cohort metrics unavailable">
+        The historical reliability, probability-distribution and Brier-score panels below contain no evaluation results. A live per-asteroid response does not supply or replace cohort evaluation metrics.
       </ScientificNotice>
 
-      {/* Reliability Diagram + Probability Distribution */}
+      {/* Historical Reliability Diagram + Probability Distribution */}
       <div className="grid gap-6 lg:grid-cols-2">
         <ResearchCard className="flex flex-col justify-between">
           <SectionHeader
-            title="Reliability Diagram"
+            title="Historical research reliability diagram"
             subtitle="Positive class: Hazardous (dataset-defined label). Equal-frequency binning recommended for class-imbalanced data."
             badge={<StatusBadge label="Awaiting Predictions" tone="slate" />}
           />
@@ -69,7 +93,7 @@ export const UncertaintyAnalysisPage: React.FC<UncertaintyAnalysisPageProps> = (
 
         <ResearchCard className="flex flex-col justify-between">
           <SectionHeader
-            title="Predicted Probability Distribution"
+            title="Historical research probability distribution"
             subtitle="Histogram of predicted hazardous-class probabilities across the evaluation cohort."
             badge={<StatusBadge label="Awaiting Predictions" tone="slate" />}
           />
@@ -129,15 +153,13 @@ export const UncertaintyAnalysisPage: React.FC<UncertaintyAnalysisPageProps> = (
         <ResearchCard>
           <SectionHeader
             title="Ensemble Disagreement"
-            subtitle="Planned epistemic spread metric across multiple trained models or ensemble members."
-            badge={<StatusBadge label="Planned" tone="slate" />}
+            subtitle="Historical cohort-level ensemble spread analysis; the live result above is a per-asteroid member-score spread summary."
+            badge={<StatusBadge label="COHORT METRIC UNAVAILABLE" tone="slate" />}
           />
           <KeyValueRow label="Ensemble disagreement score" value="Not available" muted />
           <KeyValueRow label="Active ensemble members" value="Not available" muted />
           <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
-            Unlike predictive entropy (which measures single-distribution ambiguity), ensemble
-            disagreement captures variance across distinct model fits or bootstrap/seed members on
-            the same observation.
+            Predictive entropy measures ambiguity in the binary calibrated dataset-label distribution. Ensemble disagreement standard deviation reflects score spread across members; it is not a confidence interval, a complete uncertainty decomposition, or a physical uncertainty measurement.
           </p>
         </ResearchCard>
       </div>
@@ -147,10 +169,10 @@ export const UncertaintyAnalysisPage: React.FC<UncertaintyAnalysisPageProps> = (
         <ResearchCard>
           <SectionHeader
             title="Leakage-Safe Calibration Methodology"
-            subtitle="Strict partition isolation prevents overfitting calibrators to test labels."
+            subtitle="Historical research protocol and cohort comparisons; not a description of live per-asteroid response evaluation."
             badge={<GitBranch className="h-4 w-4 text-violet-400" />}
           />
-          <KeyValueRow label="Fitted calibration method" value="Unavailable (not fitted)" muted />
+          <KeyValueRow label="Historical cohort fitted calibration result" value="Unavailable from the active-model endpoint" muted />
           <KeyValueRow label="Candidate methods" value="Platt scaling · Isotonic regression" />
 
           <ol className="mt-3 space-y-1.5 text-xs text-slate-300">
@@ -204,7 +226,7 @@ export const UncertaintyAnalysisPage: React.FC<UncertaintyAnalysisPageProps> = (
             <KeyValueRow label="Model name &amp; version" value="Unavailable" muted />
             <KeyValueRow label="Feature configuration (A–E)" value="Unavailable" muted />
             <KeyValueRow label="Positive-class definition" value="Hazardous (dataset label)" />
-            <KeyValueRow label="Calibration method" value="Unavailable" muted />
+            <KeyValueRow label="Historical calibration method / cohort result" value="Unavailable" muted />
             <KeyValueRow label="Calibration dataset / split" value="Unavailable" muted />
           </div>
           <div>

@@ -157,7 +157,7 @@ The chromatic architecture simulates vacuum environments illuminated by stellar 
 
 - **Primary (`#ffb703` - Solar Gold):** High-priority focus, nominal orbital trajectories, telemetry confirmations, and immediate focal-point indicators.
 - **Secondary (`#d48b06` - Deep Amber):** Structural instrument frames, warning classifications, Torin scale indicators, and tertiary coordinate frames.
-- **Tertiary (`#fb8500` - Solar Flare):** Critical impact probability vectors, kinematic anomalies, and high-urgency orbital alerts.
+- **Tertiary (`#fb8500` - Solar Flare):** Dataset-label score/uncertainty indicators and kinematic status cues. Never style a dataset-label estimate as a physical impact-probability vector.
 - **Neutral Core (`#0a0908`, `#12100d`, `#1c1813`, `#29231b`):** 
   - Canvas Base: `#0a0908` (Deep Space Obsidian)
   - Surface Substrate: `#12100d` (Warm Charcoal)
@@ -180,7 +180,7 @@ The interface implements a dense, technical **12-column modular instrumentation 
 - **Breakpoints:**
   - Mobile (`< 768px`): 4-column flow. Primary tactical metrics pinned, orbital visualizer dominates upper half, collapsible sub-telemetry drawers.
   - Tablet (`768px - 1199px`): 8-column layout. Split ephemeris table and 3D vector model.
-  - Desktop (`>= 1200px`): Full 12-column mission deck. Left 3 columns reserved for target manifest/queues, center 6 columns for orbital canvas/spatial plots, right 3 columns for kinesthetics, telemetry, and impact probability calculus.
+  - Desktop (`>= 1200px`): Full 12-column research dashboard. Left 3 columns reserved for target manifest/queues, center 6 columns for verified stored-parameter summaries, right 3 columns for kinematics, telemetry, and dataset-label model outputs.
 - **Density:** Spacing rhythm maintains rigid mathematical increments (`0.25rem` / 4px base). Component interiors utilize tight, controlled spacing (`space-sm`, `space-md`) to ensure critical flight metrics fit within immediate viewport boundaries without scrolling.
 
 ## Elevation & Depth

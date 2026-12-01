@@ -18,14 +18,18 @@ import {
   REFERENCE_DATASET_AUDIT,
   TEAM_MEMBERS,
 } from '../data/researchMetadata';
-import { DatasetProvenance } from '../types/astrion';
+import { ActiveModelResponse, BackendConnectionStatus, DatasetProvenance } from '../types/astrion';
 
 interface DataSourcesAboutPageProps {
   provenance: DatasetProvenance;
+  backendStatus: BackendConnectionStatus;
+  activeModel: ActiveModelResponse | null;
 }
 
 export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
   provenance,
+  backendStatus,
+  activeModel,
 }) => {
   const isCsvLoaded = provenance.importStatus === 'loaded';
 
@@ -34,10 +38,10 @@ export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <StatusBadge label="Available" tone="emerald" />
-            <StatusBadge label="In progress" tone="cyan" />
+            <StatusBadge label={backendStatus === 'connected' ? 'Backend connected' : backendStatus === 'checking' ? 'Checking backend' : 'Backend unavailable'} tone={backendStatus === 'connected' ? 'emerald' : 'cyan'} />
+            <StatusBadge label="Research protocol" tone="cyan" />
             <StatusBadge label="Planned" tone="amber" />
-            <StatusBadge label="Not integrated" tone="slate" />
+            <StatusBadge label="No live external fetch" tone="slate" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
             Data Sources &amp; Research Documentation
@@ -95,10 +99,10 @@ export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
                 <Database className="h-4 w-4 text-emerald-400" />
                 Original project CSV
               </span>
-              <StatusBadge label="Available" tone="emerald" />
+              <StatusBadge label={isCsvLoaded ? 'Loaded locally' : 'Upload supported'} tone="emerald" />
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              Initial dataset (`neo.csv`) and original target labels (90,836 observations across
+              Initial dataset (`neo (3).csv`) and original target labels (90,836 observations across
               27,423 unique asteroid IDs).
             </p>
           </ResearchCard>
@@ -107,13 +111,12 @@ export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-2 text-xs font-semibold text-white">
                 <Database className="h-4 w-4 text-slate-400" />
-                NASA/JPL Small-Body Database (SBDB)
+                Integrated SQLite catalogue and stored orbital data
               </span>
-              <StatusBadge label="Not integrated" tone="slate" />
+              <StatusBadge label={backendStatus === 'connected' ? 'Integrated' : 'Unavailable'} tone={backendStatus === 'connected' ? 'emerald' : 'slate'} />
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              Planned source for verified orbital elements, solution epochs, and physical
-              parameters.
+              The API serves the project SQLite catalogue. Stored orbital records include a source attribution field (NASA/JPL SBDB where the backend returns that source); the frontend does not make live SBDB requests.
             </p>
           </ResearchCard>
 
@@ -123,11 +126,10 @@ export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
                 <Database className="h-4 w-4 text-slate-400" />
                 NASA/JPL Close Approach Data (CAD)
               </span>
-              <StatusBadge label="Not integrated" tone="slate" />
+              <StatusBadge label="No live external fetch" tone="slate" />
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              Planned source for close-approach events, nominal miss distances, and relative
-              encounter velocities.
+              No live NASA/JPL CAD request is performed by this application. CAD velocity conversion, when needed, is a backend ingestion responsibility; stored dataset values use km/h.
             </p>
           </ResearchCard>
 
@@ -137,16 +139,25 @@ export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
                 <Database className="h-4 w-4 text-slate-400" />
                 ESA NEOCC
               </span>
-              <StatusBadge label="Not integrated" tone="slate" />
+              <StatusBadge label="No live external fetch" tone="slate" />
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              Planned external catalog for cross-source validation. Supervised external evaluation
+              No live external catalog or cross-source validation is performed. Supervised external evaluation
               is strictly distinguished from distributional analysis when compatible target labels
               are unavailable.
             </p>
           </ResearchCard>
         </div>
       </div>
+
+      <ResearchCard>
+        <SectionHeader title="Live serving configuration" subtitle="Operational frontend contract, separate from historical research model comparisons." badge={<StatusBadge label={activeModel ? activeModel.model_id : 'Metadata unavailable'} tone={activeModel ? 'emerald' : 'slate'} />} />
+        <KeyValueRow label="Active model" value={activeModel?.model_id ?? 'E_no_diameter_xgb_bootstrap12 (supported serving ID)'} mono />
+        <KeyValueRow label="Feature configuration" value={activeModel?.feature_configuration ?? 'E_no_diameter'} mono />
+        <KeyValueRow label="Ensemble members" value={activeModel ? String(activeModel.ensemble_members) : '12 (verified serving bundle)'} mono />
+        <KeyValueRow label="Model artifacts" value="Calibrated XGBoost bootstrap ensemble and Platt calibrator; stored in the integrated backend." />
+        <KeyValueRow label="Historical evaluation" value="Separate from live classification; endpoint evaluation metrics may be empty." />
+      </ResearchCard>
 
       {/* Dataset Provenance Summary + ML Methodology */}
       <div className="grid gap-6 lg:grid-cols-2">
@@ -184,7 +195,7 @@ export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
                   {provenance.sha256}
                 </span>
               ) : (
-                'Unavailable until neo.csv is loaded'
+                'Unavailable until neo (3).csv is loaded'
               )
             }
             mono={Boolean(isCsvLoaded && provenance.sha256)}
@@ -195,13 +206,12 @@ export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
         <ResearchCard>
           <SectionHeader
             title="Machine Learning Methodology"
-            subtitle="Planned modeling, tuning, and probabilistic evaluation pipeline."
+            subtitle="Historical research plans and evaluation principles; live serving metadata is shown separately above."
             badge={<Cpu className="h-4 w-4 text-violet-400" />}
           />
           <div className="space-y-2.5 text-xs leading-relaxed text-slate-300">
             <p>
-              <strong className="text-white">Models (Planned):</strong> Logistic Regression, Random
-              Forest, XGBoost, and LightGBM.
+              <strong className="text-white">Live serving:</strong> E_no_diameter_xgb_bootstrap12, a calibrated 12-member XGBoost bootstrap ensemble. Historical comparison plans do not make other models selectable for live inference.
             </p>
             <p>
               <strong className="text-white">Training protocol:</strong> Class-imbalance handling,
@@ -258,8 +268,11 @@ export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
             <li>• External data coverage and label compatibility may vary across catalogs.</li>
             <li>• Group-aware evaluation tests generalization to unseen asteroid identities, not actual future collision risk.</li>
             <li>• SHAP explains model behaviour, not physical causation.</li>
-            <li>• Calibration does not guarantee reliability under distribution shift.</li>
+            <li>• Calibration does not guarantee reliability under distribution shift; the live API probability is for the dataset-defined hazardous/PHA label, not actual impact probability.</li>
             <li>• Dataset-defined hazard classifications are not impact probabilities.</li>
+            <li>• Live SHAP describes bootstrap member 00 on the raw margin/log-odds scale; it does not explain calibrated ensemble probability or physical causality.</li>
+            <li>• Ensemble disagreement standard deviation is a model-spread indicator, not a calibrated confidence interval or complete uncertainty decomposition.</li>
+            <li>• Orbital parameters are stored values only; verified trajectory propagation is not implemented.</li>
           </ul>
         </ResearchCard>
       </div>
@@ -289,8 +302,7 @@ export const DataSourcesAboutPage: React.FC<DataSourcesAboutPageProps> = ({
             <strong className="text-cyan-200">{PROJECT_GUIDE.role}:</strong> {PROJECT_GUIDE.name}
           </span>
           <span className="text-[11px] text-slate-400">
-            All unexecuted experiments and external integrations remain transparently marked as
-            planned / not integrated.
+            Historical experiment metrics and direct external-catalog fetches remain unavailable; integrated backend services are identified above.
           </span>
         </div>
       </ResearchCard>

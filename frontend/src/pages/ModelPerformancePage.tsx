@@ -22,11 +22,15 @@ import {
 import {
   DatasetProvenance,
   ExperimentStatus,
+  ActiveModelResponse,
   FeatureConfigKey,
 } from '../types/astrion';
 
 interface ModelPerformancePageProps {
   provenance: DatasetProvenance;
+  activeModel: ActiveModelResponse | null;
+  activeModelLoading: boolean;
+  activeModelError: string | null;
 }
 
 const STATUS_BADGES: Record<ExperimentStatus, { label: string; tone: 'slate' | 'cyan' | 'emerald' | 'rose' }> = {
@@ -36,21 +40,11 @@ const STATUS_BADGES: Record<ExperimentStatus, { label: string; tone: 'slate' | '
   failed: { label: 'Failed experiment', tone: 'rose' },
 };
 
-/** Describes whether a configuration contains H and/or MOID, from its feature list. */
-function describeHMoid(cfg: { includedFeatures: string[] }) {
-  const hasH = cfg.includedFeatures.some((f) => f.includes('absolute_magnitude'));
-  const hasMoid = cfg.includedFeatures.some((f) => f.includes('MOID'));
-  if (hasH && hasMoid) {
-    return { short: 'Includes H & MOID', badge: 'Definition-inclusive (contains H/MOID)', includesAny: true };
-  }
-  if (hasMoid) {
-    return { short: 'Includes MOID · excludes H', badge: 'Contains MOID (H excluded)', includesAny: true };
-  }
-  return { short: 'Excludes H & MOID', badge: 'Leakage-safe against H/MOID', includesAny: false };
-}
-
 export const ModelPerformancePage: React.FC<ModelPerformancePageProps> = ({
   provenance,
+  activeModel,
+  activeModelLoading,
+  activeModelError,
 }) => {
   const [selectedConfig, setSelectedConfig] = useState<FeatureConfigKey>('D');
   const activeConfigSpec =
@@ -72,24 +66,42 @@ export const ModelPerformancePage: React.FC<ModelPerformancePageProps> = ({
             Model Performance &amp; Leakage-Aware Evaluation
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            Reproducible evaluation dashboard across feature configurations A–E using
-            asteroid-ID-grouped splits and imbalanced-class metrics.
+            Historical research comparisons across feature configurations A–E remain separate from the single active live serving model.
           </p>
         </div>
       </div>
 
       <ScientificNotice variant="warning" title="Research Transparency Notice">
-        No models have been trained or evaluated in this frontend yet. All metric cells, confusion
-        matrix entries, ROC curves, precision–recall curves, and false-negative analyses display
-        honest awaiting/unavailable states until verified Python backend experiment artifacts are
-        saved.
+        Historical cohort metrics are not populated in this dashboard. Metric cells, confusion
+        matrix entries, ROC curves, precision–recall curves, and false-negative analyses remain
+        unavailable until verified evaluation artifacts are supplied. The active serving model is
+        described separately above.
       </ScientificNotice>
 
-      {/* Feature Configurations A-E Selector & Comparison */}
+      <ResearchCard>
+        <SectionHeader title="Active serving model" subtitle="Metadata from GET /api/v1/models/active. This model is the only live inference configuration." badge={<StatusBadge label="LIVE SERVING MODEL" tone="emerald" />} />
+        {activeModelLoading ? <p role="status" className="text-xs text-slate-400">Loading serving-model metadata…</p> : activeModel ? <>
+          <div className="grid gap-x-6 sm:grid-cols-2">
+            <KeyValueRow label="Model ID" value={activeModel.model_id} mono />
+            <KeyValueRow label="Model name" value={activeModel.model_name} />
+            <KeyValueRow label="Model version" value={activeModel.model_version} />
+            <KeyValueRow label="Feature configuration" value={activeModel.feature_configuration} mono />
+            <KeyValueRow label="Ensemble members" value={String(activeModel.ensemble_members)} mono />
+            <KeyValueRow label="Calibration method" value={activeModel.calibration} />
+          </div>
+          <div className="mt-3"><p className="text-[11px] font-semibold text-slate-400">API feature names</p><ul className="mt-1 flex flex-wrap gap-1.5">{activeModel.features.map((feature) => <li key={feature} className="rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[10px] text-slate-200">{feature}</li>)}</ul></div>
+          {activeModel.test_evaluation.length === 0 ? <p className="mt-3 rounded-lg border border-slate-800 bg-slate-950/40 p-3 text-xs text-slate-400">The active-model endpoint supplies no test evaluation metrics. Historical research comparison results below are not live serving-model metrics.</p> : <div className="mt-3"><p className="text-[11px] text-slate-400">Evaluation metadata supplied by the API:</p><pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-3 text-[10px] text-slate-300">{JSON.stringify(activeModel.test_evaluation, null, 2)}</pre></div>}
+          <ScientificNotice>{activeModel.disclaimer}</ScientificNotice>
+        </> : <p role="status" className="text-xs text-amber-200">Active serving-model metadata unavailable{activeModelError ? `: ${activeModelError}` : '.'}</p>}
+      </ResearchCard>
+
+      <ScientificNotice title="Historical research comparison" >A–E feature configurations and model comparisons below describe the historical research/evaluation workspace. They are not selectable live inference models; live classification uses E_no_diameter_xgb_bootstrap12 only.</ScientificNotice>
+
+      {/* Historical Feature Configurations A-E Selector & Comparison */}
       <ResearchCard>
         <SectionHeader
           title="Feature Configurations A–E"
-          subtitle="Compare all five canonical feature sets under identical asteroid-grouped evaluation splits."
+          subtitle="Historical research configurations for comparison; selection here does not change the live serving model."
           badge={<Layers className="h-4 w-4 text-cyan-400" />}
         />
 
@@ -111,7 +123,9 @@ export const ModelPerformancePage: React.FC<ModelPerformancePageProps> = ({
                   <span className="text-xs font-semibold text-white">{cfg.name}</span>
                 </div>
                 <p className="mt-1 text-[11px] leading-snug text-slate-400">
-                  {describeHMoid(cfg).short}
+                  {cfg.includesHAndMoid
+                    ? 'Includes H & MOID'
+                    : 'Excludes H & MOID'}
                 </p>
               </button>
             );
@@ -122,8 +136,12 @@ export const ModelPerformancePage: React.FC<ModelPerformancePageProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xs font-semibold text-cyan-200">{activeConfigSpec.name}</h3>
             <StatusBadge
-              label={describeHMoid(activeConfigSpec).badge}
-              tone={describeHMoid(activeConfigSpec).includesAny ? 'violet' : 'cyan'}
+              label={
+                activeConfigSpec.includesHAndMoid
+                  ? 'Definition-inclusive (contains H/MOID)'
+                  : 'Leakage-safe against H/MOID'
+              }
+              tone={activeConfigSpec.includesHAndMoid ? 'violet' : 'cyan'}
             />
           </div>
           <p className="mt-1.5 text-xs text-slate-300">{activeConfigSpec.description}</p>
@@ -335,7 +353,7 @@ export const ModelPerformancePage: React.FC<ModelPerformancePageProps> = ({
               mono={Boolean(provenance.sha256)}
               muted={!provenance.sha256}
             />
-            <KeyValueRow label="Dataset revision" value={provenance.fileName ?? 'neo.csv'} mono />
+            <KeyValueRow label="Dataset revision" value={provenance.fileName ?? 'neo (3).csv'} mono />
             <KeyValueRow label="Split strategy" value="StratifiedGroupKFold (planned)" />
             <KeyValueRow label="Grouping key" value="id (Original asteroid ID)" mono />
             <KeyValueRow label="Selected feature configuration" value={activeConfigSpec.name} />
