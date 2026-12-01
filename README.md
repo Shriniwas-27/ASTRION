@@ -321,3 +321,38 @@ ASTRION is an academic research prototype.
 ---
 
 ASTRION — A research prototype for responsible and leakage-aware NEO hazard classification.
+# Verified integrated serving application
+
+The integrated local research service consists of a FastAPI API and a React/Vite frontend. The live serving model is only `E_no_diameter_xgb_bootstrap12`. This is an academic research application, not a hardened public production service.
+
+## Local startup (Windows PowerShell)
+
+The backend environment must use Python 3.12.x; Python 3.12.10 was used for verification. From the repository root, start the API in one terminal:
+
+```powershell
+Set-Location .\backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-integration.txt
+$env:ASTRION_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+python -m uvicorn astrion_api.main:app --host 127.0.0.1 --port 8001
+```
+
+In a second terminal:
+
+```powershell
+Set-Location .\frontend
+npm ci
+$env:VITE_ASTRION_API_BASE = "http://127.0.0.1:8001"
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+The API binds to loopback and is for local research use. `ASTRION_HOME` is optional when using the repository layout; the API resolves its database and model paths relative to `backend`. Do not expose this service publicly without security and operational hardening.
+
+## Runtime data and artifacts
+
+The required database is `backend/database/astrion.db`. It is intentionally excluded from Git, as is the raw `backend/data/raw/neo.csv`. This repository does not provide a complete, reproducible database build workflow or a download URL. Obtain the database separately from the ASTRION research delivery bundle and place it at the expected path. See `backend/database/README.md` for expected contents. The API will not start without it.
+
+The serving artifacts belong in `backend/models_calibrated/E_no_diameter/xgb_bootstrap_ensemble/`: twelve `ensemble_member_*.joblib` files, `feature_schema.json`, and `platt_calibrator.joblib`. They are the verified `E_no_diameter_xgb_bootstrap12` serving model; other historical A–E comparisons are not live inference choices.
+
+Local CSV `sourceRowIndex` values are distinct from SQLite observation `record_id` values used by SHAP. Dataset relative velocity is km/h; NASA/JPL CAD km/s input must be converted during ingestion. Classification probability targets a dataset-defined hazardous/PHA label, not actual impact probability. SHAP explains member 00 on raw margin/log-odds, not the calibrated ensemble output or physical causality. No orbit propagation is implemented; historical research metrics remain separate from live model metadata.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CircleUserRound, Database, Orbit } from 'lucide-react';
 import { MobileTopBar, NAV_ITEMS, Sidebar } from './components/Sidebar';
 import { AsteroidInfoPage } from './pages/AsteroidInfoPage';
@@ -10,16 +10,23 @@ import { ModelPerformancePage } from './pages/ModelPerformancePage';
 import { OrbitalVisualizationPage } from './pages/OrbitalVisualizationPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { UncertaintyAnalysisPage } from './pages/UncertaintyAnalysisPage';
-import { PROJECT_DISCLAIMER } from './data/researchMetadata';
 import {
   parseNeoCsvBuffer,
   tryLoadStaticDatasetCsv,
 } from './services/datasetService';
+import { ApiClientError, classifyAsteroid, getActiveModel, getAsteroidDetails, getAsteroidOrbit, getDatasetStats, getHealth, getShapExplanation } from './services/backendApi';
 import {
+  BackendAsteroidDetailsResponse,
+  BackendAsteroidOrbitResponse,
+  BackendConnectionStatus,
+  ClassificationResponse,
+  ActiveModelResponse,
+  DatasetStatsResponse,
   DatasetProvenance,
   PageId,
   RawNeoObservation,
   SelectedRecordState,
+  ShapResponse,
   UniqueAsteroidIdentity,
 } from './types/astrion';
 
@@ -53,6 +60,154 @@ export function App() {
     selectedAsteroid: null,
     selectedObservation: null,
   });
+  const [backendStatus, setBackendStatus] = useState<BackendConnectionStatus>('checking');
+  const [backendStats, setBackendStats] = useState<DatasetStatsResponse | null>(null);
+  const [backendStatsLoading, setBackendStatsLoading] = useState(true);
+  const [backendStatsError, setBackendStatsError] = useState<string | null>(null);
+  const [activeModel, setActiveModel] = useState<ActiveModelResponse | null>(null);
+  const [activeModelLoading, setActiveModelLoading] = useState(true);
+  const [activeModelError, setActiveModelError] = useState<string | null>(null);
+  const [backendAsteroidId, setBackendAsteroidId] = useState<number | null>(null);
+  const [backendDetails, setBackendDetails] = useState<BackendAsteroidDetailsResponse | null>(null);
+  const [backendRecordId, setBackendRecordId] = useState<number | null>(null);
+  const [backendOrbit, setBackendOrbit] = useState<BackendAsteroidOrbitResponse | null>(null);
+  const [backendLookupLoading, setBackendLookupLoading] = useState(false);
+  const [backendLookupError, setBackendLookupError] = useState<string | null>(null);
+  const [backendOrbitLoading, setBackendOrbitLoading] = useState(false);
+  const [backendOrbitError, setBackendOrbitError] = useState<string | null>(null);
+  const backendLookupIdentity = useRef(0);
+  const backendOrbitRequestIdentity = useRef(0);
+  const [classificationResult, setClassificationResult] = useState<ClassificationResponse | null>(null);
+  const [classificationLoading, setClassificationLoading] = useState(false);
+  const [classificationError, setClassificationError] = useState<string | null>(null);
+  const [shapResult, setShapResult] = useState<ShapResponse | null>(null);
+  const [shapLoading, setShapLoading] = useState(false);
+  const [shapError, setShapError] = useState<string | null>(null);
+  const shapRequestIdentity = useRef(0);
+
+  const clearShapState = useCallback(() => {
+    shapRequestIdentity.current += 1;
+    setShapResult(null);
+    setShapLoading(false);
+    setShapError(null);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getHealth().then((health) => {
+      if (!cancelled) setBackendStatus(health.database_available && health.model_loaded && health.calibrator_loaded ? 'connected' : 'unavailable');
+    }).catch(() => {
+      if (!cancelled) setBackendStatus('unavailable');
+    });
+    void getDatasetStats().then((stats) => {
+      if (!cancelled) { setBackendStats(stats); setBackendStatsError(null); }
+    }).catch((error: unknown) => {
+      if (!cancelled) setBackendStatsError(error instanceof Error ? error.message : 'Backend catalogue statistics are unavailable.');
+    }).finally(() => { if (!cancelled) setBackendStatsLoading(false); });
+    void getActiveModel().then((model) => {
+      if (!cancelled) { setActiveModel(model); setActiveModelError(null); }
+    }).catch((error: unknown) => {
+      if (!cancelled) setActiveModelError(error instanceof Error ? error.message : 'Active serving-model metadata is unavailable.');
+    }).finally(() => { if (!cancelled) setActiveModelLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const handleBackendLookup = useCallback(async (asteroidId: number) => {
+    if (backendDetails?.asteroid_id === asteroidId &&
+      (backendOrbit?.asteroid_id === asteroidId || backendOrbitLoading)) return;
+
+    const lookupIdentity = ++backendLookupIdentity.current;
+    backendOrbitRequestIdentity.current += 1;
+    clearShapState();
+    setBackendLookupLoading(true);
+    setBackendLookupError(null);
+    setBackendOrbitError(null);
+    setClassificationResult(null);
+    setClassificationError(null);
+    setBackendAsteroidId(null);
+    setBackendDetails(null);
+    setBackendRecordId(null);
+    setBackendOrbit(null);
+    setBackendOrbitLoading(false);
+    try {
+      const details = await getAsteroidDetails(asteroidId);
+      if (lookupIdentity !== backendLookupIdentity.current) return;
+      setBackendDetails(details);
+      setBackendRecordId(null);
+      const orbitIdentity = ++backendOrbitRequestIdentity.current;
+      setBackendOrbitLoading(true);
+      void getAsteroidOrbit(asteroidId).then((orbit) => {
+        if (lookupIdentity !== backendLookupIdentity.current || orbitIdentity !== backendOrbitRequestIdentity.current) return;
+        if (orbit.asteroid_id !== asteroidId) {
+          setBackendOrbitError('The orbital response did not match the selected asteroid.');
+          return;
+        }
+        setBackendOrbit(orbit);
+      }).catch((error: unknown) => {
+        if (lookupIdentity !== backendLookupIdentity.current || orbitIdentity !== backendOrbitRequestIdentity.current) return;
+        setBackendOrbitError(error instanceof ApiClientError ? error.message : 'Orbital data is unavailable.');
+      }).finally(() => {
+        if (lookupIdentity === backendLookupIdentity.current && orbitIdentity === backendOrbitRequestIdentity.current) setBackendOrbitLoading(false);
+      });
+    } catch (error) {
+      if (lookupIdentity === backendLookupIdentity.current) setBackendLookupError(error instanceof Error ? error.message : 'Backend catalogue lookup failed.');
+    } finally {
+      if (lookupIdentity === backendLookupIdentity.current) setBackendLookupLoading(false);
+    }
+  }, [backendDetails, backendOrbit, backendOrbitLoading, clearShapState]);
+
+  const handleSelectBackendAsteroid = useCallback(() => {
+    const nextAsteroidId = backendDetails?.asteroid_id ?? null;
+    if (nextAsteroidId !== backendAsteroidId) clearShapState();
+    setBackendAsteroidId(nextAsteroidId);
+    setClassificationResult(null);
+    setClassificationError(null);
+  }, [backendAsteroidId, backendDetails, clearShapState]);
+
+  const handleSelectBackendRecord = useCallback((recordId: number | null) => {
+    if (recordId !== null && !backendDetails?.observations.some((observation) => observation.record_id === recordId)) return;
+    if (recordId !== backendRecordId) clearShapState();
+    setBackendRecordId(recordId);
+  }, [backendDetails, backendRecordId, clearShapState]);
+
+  const handleRequestShap = useCallback(async () => {
+    if (backendAsteroidId === null || backendRecordId === null || shapLoading ||
+      backendDetails?.asteroid_id !== backendAsteroidId ||
+      !backendDetails.observations.some((observation) => observation.record_id === backendRecordId)) return;
+
+    const requestIdentity = ++shapRequestIdentity.current;
+    const asteroidId = backendAsteroidId;
+    const recordId = backendRecordId;
+    setShapResult(null);
+    setShapError(null);
+    setShapLoading(true);
+    try {
+      const response = await getShapExplanation(asteroidId, recordId);
+      if (requestIdentity === shapRequestIdentity.current && backendAsteroidId === asteroidId && backendRecordId === recordId) {
+        setShapResult(response);
+      }
+    } catch (error) {
+      if (requestIdentity === shapRequestIdentity.current && backendAsteroidId === asteroidId && backendRecordId === recordId) {
+        setShapError(error instanceof Error ? error.message : 'SHAP explanation request failed.');
+      }
+    } finally {
+      if (requestIdentity === shapRequestIdentity.current) setShapLoading(false);
+    }
+  }, [backendAsteroidId, backendDetails, backendRecordId, shapLoading]);
+
+  const handleClassifyBackendAsteroid = useCallback(async () => {
+    if (backendAsteroidId === null || classificationLoading) return;
+    setClassificationLoading(true);
+    setClassificationError(null);
+    setClassificationResult(null);
+    try {
+      setClassificationResult(await classifyAsteroid({ asteroid_id: backendAsteroidId, model_id: 'E_no_diameter_xgb_bootstrap12' }));
+    } catch (error) {
+      setClassificationError(error instanceof Error ? error.message : 'Classification request failed.');
+    } finally {
+      setClassificationLoading(false);
+    }
+  }, [backendAsteroidId, classificationLoading]);
 
   const navigateToPage = useCallback((page: PageId) => {
     if (window.location.hash !== `#${page}`) {
@@ -71,7 +226,7 @@ export function App() {
     };
   }, []);
 
-  // Attempt automatic load if `public/data/neo.csv` is staged
+  // Attempt automatic load if `public/data/neo (3).csv` or `public/data/neo.csv` is staged
   useEffect(() => {
     if (!isDashboard) return;
     let cancelled = false;
@@ -126,6 +281,8 @@ export function App() {
   }, []);
 
   const activeNavLabel = NAV_ITEMS.find((item) => item.id === activePage)?.label ?? 'Overview';
+  const selectedBackendDetails = backendAsteroidId !== null && backendDetails?.asteroid_id === backendAsteroidId ? backendDetails : null;
+  const selectedBackendOrbit = backendAsteroidId !== null && backendOrbit?.asteroid_id === backendAsteroidId ? backendOrbit : null;
 
   const renderPage = () => {
     switch (activePage) {
@@ -136,6 +293,10 @@ export function App() {
             selection={selection}
             onUploadFile={handleUploadFile}
             onNavigate={navigateToPage}
+            backendStatus={backendStatus}
+            backendStats={backendStats}
+            backendStatsLoading={backendStatsLoading}
+            backendStatsError={backendStatsError}
           />
         );
       case 'search':
@@ -148,6 +309,18 @@ export function App() {
             onSelectRecord={handleSelectRecord}
             onClearSelection={handleClearSelection}
             onNavigate={navigateToPage}
+            backendStatus={backendStatus}
+            onBackendLookup={handleBackendLookup}
+            backendLookupLoading={backendLookupLoading}
+            backendLookupError={backendLookupError}
+            backendOrbitError={backendOrbitError}
+            backendDetails={backendDetails}
+            backendOrbit={backendOrbit}
+            backendOrbitLoading={backendOrbitLoading}
+            backendAsteroidId={backendAsteroidId}
+            backendRecordId={backendRecordId}
+            onSelectBackendAsteroid={handleSelectBackendAsteroid}
+            onSelectBackendRecord={handleSelectBackendRecord}
           />
         );
       case 'info':
@@ -157,12 +330,25 @@ export function App() {
             selection={selection}
             onSelectObservation={handleSelectRecord}
             onNavigate={navigateToPage}
+            backendDetails={selectedBackendDetails}
+            backendAsteroidId={backendAsteroidId}
+            backendOrbit={selectedBackendOrbit}
+            backendOrbitLoading={backendOrbitLoading}
+            backendOrbitError={backendOrbitError}
+            backendStatus={backendStatus}
           />
         );
       case 'classification':
         return (
           <HazardClassificationPage
             selection={selection}
+            backendAsteroidId={backendAsteroidId}
+            backendDetails={backendDetails}
+            backendOrbitError={backendOrbitError}
+            classificationResult={classificationResult}
+            classificationLoading={classificationLoading}
+            classificationError={classificationError}
+            onClassify={handleClassifyBackendAsteroid}
             onNavigate={navigateToPage}
           />
         );
@@ -170,22 +356,39 @@ export function App() {
         return (
           <ExplainableAIPage
             selection={selection}
+            backendStatus={backendStatus}
+            backendAsteroidId={backendAsteroidId}
+            backendDetails={backendDetails?.asteroid_id === backendAsteroidId ? backendDetails : null}
+            backendRecordId={backendRecordId}
+            shapResult={shapResult}
+            shapLoading={shapLoading}
+            shapError={shapError}
+            onSelectBackendRecord={handleSelectBackendRecord}
+            onRequestShap={handleRequestShap}
             onNavigate={navigateToPage}
           />
         );
       case 'performance':
-        return <ModelPerformancePage provenance={provenance} />;
+        return <ModelPerformancePage provenance={provenance} activeModel={activeModel} activeModelLoading={activeModelLoading} activeModelError={activeModelError} />;
       case 'orbital':
         return (
           <OrbitalVisualizationPage
             provenance={provenance}
             selection={selection}
+            backendStatus={backendStatus}
+            backendAsteroidId={backendAsteroidId}
+            backendDetails={selectedBackendDetails}
+            backendOrbit={selectedBackendOrbit}
+            backendOrbitLoading={backendOrbitLoading}
+            backendOrbitError={backendOrbitError}
+            backendLookupError={backendLookupError}
+            onNavigate={navigateToPage}
           />
         );
       case 'uncertainty':
-        return <UncertaintyAnalysisPage provenance={provenance} />;
+        return <UncertaintyAnalysisPage provenance={provenance} classificationResult={classificationResult} activeModel={activeModel} />;
       case 'about':
-        return <DataSourcesAboutPage provenance={provenance} />;
+        return <DataSourcesAboutPage provenance={provenance} backendStatus={backendStatus} activeModel={activeModel} />;
       default:
         return null;
     }
@@ -212,7 +415,7 @@ export function App() {
           <span className="stitch-telemetry-label">// TELEMETRY_FEED</span>
           <span className="stitch-chip">NEO-INDEX: {provenance.totalObservations?.toLocaleString('en-US') ?? 'AWAITING CSV'}</span>
           <span className="stitch-chip stitch-chip-active"><i /> LEAKAGE CHECK: ACTIVE</span>
-          <span className="stitch-chip stitch-chip-muted">BACKEND: DISCONNECTED (PROTOTYPE)</span>
+          <span className={`stitch-chip ${backendStatus === 'connected' ? 'stitch-chip-active' : 'stitch-chip-muted'}`}>BACKEND: {backendStatus === 'checking' ? 'CHECKING' : backendStatus === 'connected' ? 'CONNECTED' : 'UNAVAILABLE'}</span>
         </div>
         <nav className="stitch-topnav" aria-label="ASTRION suite">
           <a href="/?view=landing">Cinematic Landing</a>
@@ -223,8 +426,8 @@ export function App() {
       </header>
 
       <div className="stitch-subbar">
-        <div className="stitch-subtitle"><strong>⌁ ASTRION</strong><span>//</span> RESEARCH WORKSTATION [SYS_NODE: ALPHA-7] <span>//</span> <em>ORBITAL DATA: NOT INTEGRATED</em></div>
-        <div className="stitch-subtitle stitch-dataset-state"><Database size={13} /> DATASET: NEO.CSV — {provenance.importStatus === 'loaded' ? 'LOADED' : 'AWAITING FILE'} <span>//</span> <strong>LEAKAGE CONTROL: ACTIVE</strong></div>
+        <div className="stitch-subtitle"><strong>⌁ ASTRION</strong><span>//</span> RESEARCH WORKSTATION [SYS_NODE: ALPHA-7] <span>//</span> <em>BACKEND ORBITAL PARAMETERS: CONNECTED WHEN AVAILABLE</em></div>
+        <div className="stitch-subtitle stitch-dataset-state"><Database size={13} /> DATASET: NEO (3).CSV — {provenance.importStatus === 'loaded' ? 'LOADED' : 'AWAITING FILE'} <span>//</span> <strong>LEAKAGE CONTROL: ACTIVE</strong></div>
         <div className="stitch-subbar-actions">
           <a href="/?view=landing"><ArrowLeft size={14} /> Cinematic Landing</a>
           <span><i /> FRONTEND PROTOTYPE ACTIVE</span>
@@ -237,9 +440,12 @@ export function App() {
           onNavigate={navigateToPage}
           provenance={provenance}
           selection={selection}
+          backendAsteroidId={backendAsteroidId}
+          backendAsteroidName={selectedBackendDetails?.name ?? null}
           onClearSelection={handleClearSelection}
           mobileOpen={mobileOpen}
           onCloseMobile={() => setMobileOpen(false)}
+          backendStatus={backendStatus}
         />
 
         <div className="stitch-content flex min-w-0 flex-1 flex-col">
@@ -257,7 +463,6 @@ export function App() {
       <footer className="stitch-footer">
         <span>© 2026 ASTRION ASTROPHYSICAL INTELLIGENCE ARCHIVE // RESEARCH PROTOTYPE</span>
         <span><b>SYS_NODE: ALPHA-7</b> <strong>STATUS: NOMINAL</strong></span>
-        <p className="stitch-footer-disclaimer">{PROJECT_DISCLAIMER}</p>
       </footer>
     </div>
   );

@@ -1,25 +1,55 @@
-# ASTRION — Near-Earth Object Hazard Intelligence Platform
+# ASTRION — Near-Earth Object Research Dashboard
 
-This is a shareable copy of the integrated ASTRION project. It includes the React + TypeScript + Vite application, the supplied cinematic landing page and its original 280 ordered animation frames, the research application pages, Stitch reference files, configuration, and API contract notes.
+The frontend is a React 19, TypeScript and Vite dashboard for the ASTRION research project. It includes local CSV exploration, historical research views, and an integrated local FastAPI backend for catalogue lookup, the fixed live classifier, and model explanations.
 
-## Run on Windows
+For the verified backend runtime, use Python 3.12.x (tested with 3.12.10) and install `backend/requirements-integration.txt`; `backend/requirements.txt` is retained for the separate legacy research/training stack. The API requires `backend/database/astrion.db`, which is intentionally excluded from Git and must be supplied separately from the ASTRION research delivery bundle. There is no verified public download URL or complete repository database-generation workflow. The required calibrated artifacts are under `backend/models_calibrated/E_no_diameter/xgb_bootstrap_ensemble/`.
 
-1. Install Node.js (LTS).
-2. Extract this folder.
-3. Open PowerShell in this folder and run:
+## Local development on Windows
+
+Use two PowerShell terminals from the project root.
+
+### Terminal 1 — Backend API
 
 ```powershell
+Set-Location .\backend
+$env:ASTRION_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+.\.venv\Scripts\python.exe -m uvicorn astrion_api.main:app --host 127.0.0.1 --port 8001
+```
+
+The API is bound to loopback only. Its database and serving artifacts are resolved relative to the backend directory by default; `ASTRION_HOME` is optional for this project layout.
+
+### Terminal 2 — Frontend
+
+```powershell
+Set-Location .\frontend
 npm ci
+$env:VITE_ASTRION_API_BASE = "http://127.0.0.1:8001"
 npm run dev
 ```
 
-4. Open the `Local` URL Vite prints (usually http://localhost:5173/).
+Open the local URL Vite prints, normally `http://localhost:5173/`. `VITE_ASTRION_API_BASE` can also be placed in an ignored local `.env.local`; do not commit machine-specific environment files. The frontend falls back to `http://127.0.0.1:8001` for development.
 
-To create a production build, run `npm run build`. To run the existing tests, run `npm test`.
+Run frontend checks from `frontend`:
 
-## Notes
+```powershell
+npm test
+npm run build
+```
 
-- The landing animation uses the original frame sequence in `public/frames/` and its existing scroll-driven playback. Do not rename/reorder those frames.
-- `neo.csv` is not included because it was not present in the application folder when this package was assembled. The search interface can load the CSV from the user's machine; the backend and trained model integrations are pending.
-- No `node_modules` directory is included. `npm ci` installs exact locked dependencies from `package-lock.json`.
-- `.env.example` contains placeholders only; no secrets are included.
+## Integrated API surface
+
+- `GET /health`
+- `GET /api/v1/dataset/stats`
+- `GET /api/v1/models/active`
+- `GET /api/v1/asteroids/{asteroid_id}`
+- `GET /api/v1/asteroids/{asteroid_id}/orbit`
+- `POST /api/v1/classifications`
+- `GET /api/v1/asteroids/{asteroid_id}/observations/{source_row_index}/shap`
+
+The SHAP URL retains the backend segment name `source_row_index`, but the implemented lookup resolves that value against SQLite `record_id` values. The frontend passes a backend `recordId`; it never substitutes the local CSV `sourceRowIndex`.
+
+## Serving and scientific scope
+
+The only live model is `E_no_diameter_xgb_bootstrap12` (12-member XGBoost bootstrap ensemble, E_no_diameter feature configuration, Platt calibration). The API probability targets the dataset-defined hazardous/PHA label. It is not actual impact or collision probability. The active-model endpoint may provide no test-evaluation metrics; historical research evaluation remains separate.
+
+Stored dataset relative velocity uses km/h. NASA/JPL CAD values supplied in km/s must be converted at backend ingestion, not reinterpreted in local CSV parsing. SHAP describes member 00 on the raw margin/log-odds scale; it does not explain the calibrated ensemble probability or establish causality. Orbital pages display stored parameters only; trajectory propagation is not implemented.
