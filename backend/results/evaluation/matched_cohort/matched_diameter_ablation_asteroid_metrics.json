@@ -1,0 +1,24 @@
+[
+  {
+    "config": "D_no_diameter",
+    "test_rows": 7265,
+    "test_asteroids": 1103,
+    "row_pr_auc": 0.3200562839355264,
+    "row_roc_auc": 0.764071964687758,
+    "asteroid_pr_auc": 0.38251804118397137,
+    "asteroid_roc_auc": 0.8036858397523576,
+    "cv_pr_auc": 0.2700765520974889,
+    "training_data_sha256": "52e96c4c7b880e9eeaab3fc08ca1e5af3fbbb6803f45b729578fdf0fe781725b"
+  },
+  {
+    "config": "E_no_diameter",
+    "test_rows": 7265,
+    "test_asteroids": 1103,
+    "row_pr_auc": 0.32307513782192043,
+    "row_roc_auc": 0.7715418754418996,
+    "asteroid_pr_auc": 0.3906334917409882,
+    "asteroid_roc_auc": 0.8084227197465985,
+    "cv_pr_auc": 0.2683462687033181,
+    "training_data_sha256": "52e96c4c7b880e9eeaab3fc08ca1e5af3fbbb6803f45b729578fdf0fe781725b"
+  }
+]

@@ -1,4 +1,5 @@
 data/
+/.venv/
 *.joblib
 !models_calibrated/E_no_diameter/xgb_bootstrap_ensemble/*.joblib
 *.db

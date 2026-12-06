@@ -1,382 +1,71 @@
-import React, { useState } from 'react';
-import {
-  BarChart3,
-  CheckCircle2,
-  Clock,
-  GitMerge,
-  Layers,
-  ShieldAlert,
-} from 'lucide-react';
-import {
-  KeyValueRow,
-  ResearchCard,
-  ScientificNotice,
-  SectionHeader,
-  StatusBadge,
-} from '../components/ui/ResearchCard';
-import {
-  FEATURE_CONFIGURATIONS,
-  PLANNED_MODELS,
-  REFERENCE_DATASET_AUDIT,
-} from '../data/researchMetadata';
-import {
-  DatasetProvenance,
-  ExperimentStatus,
-  ActiveModelResponse,
-  FeatureConfigKey,
-} from '../types/astrion';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActiveModelResponse } from '../types/astrion';
+import { getMatchedCohortEvaluation } from '../services/backendApi';
+import type {
+  MatchedCohortAblationComparison,
+  MatchedCohortEvaluationResponse,
+  MatchedCohortStandardComparison,
+  PrecisionRecallCurve,
+  RocCurve,
+} from '../services/backendApi';
+import { KeyValueRow, ResearchCard, ScientificNotice, SectionHeader, StatusBadge } from '../components/ui/ResearchCard';
 
-interface ModelPerformancePageProps {
-  provenance: DatasetProvenance;
-  activeModel: ActiveModelResponse | null;
-  activeModelLoading: boolean;
-  activeModelError: string | null;
+interface Props { activeModel: ActiveModelResponse | null; activeModelLoading: boolean; activeModelError: string | null }
+const fmt = (n?: number) => n === undefined ? '—' : n.toFixed(3);
+
+type ComparisonRow = MatchedCohortStandardComparison | MatchedCohortAblationComparison;
+
+function CurvePlot({ curve, kind, title }: { curve: RocCurve | PrecisionRecallCurve; kind: 'roc' | 'pr'; title: string }) {
+  const xs = kind === 'roc' && 'fpr' in curve ? curve.fpr : 'recall' in curve ? curve.recall : [];
+  const ys = kind === 'roc' && 'tpr' in curve ? curve.tpr : 'precision' in curve ? curve.precision : [];
+  if (!xs.length || xs.length !== ys.length) return <p className="text-xs text-slate-500">Curve coordinates unavailable.</p>;
+  const points = xs.map((x, i) => `${12 + Math.max(0, Math.min(1, x)) * 276},${188 - Math.max(0, Math.min(1, ys[i])) * 168}`).join(' ');
+  return <div><p className="mb-1 text-xs text-slate-300">{title}</p><svg viewBox="0 0 300 205" role="img" aria-label={title} className="w-full rounded bg-slate-950/70">
+    <path d="M12 20V188H288" fill="none" stroke="#64748b" strokeWidth="1" />
+    {kind === 'roc' && <path d="M12 188L288 20" stroke="#475569" strokeDasharray="4 4" />}
+    <polyline points={points} fill="none" stroke="#38bdf8" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+    <text x="150" y="202" textAnchor="middle" fill="#94a3b8" fontSize="9">{kind === 'roc' ? 'False positive rate' : 'Recall'}</text>
+    <text x="10" y="12" fill="#94a3b8" fontSize="9">{kind === 'roc' ? 'True positive rate' : 'Precision'}</text>
+  </svg></div>;
 }
 
-const STATUS_BADGES: Record<ExperimentStatus, { label: string; tone: 'slate' | 'cyan' | 'emerald' | 'rose' }> = {
-  planned: { label: 'Planned experiment', tone: 'slate' },
-  running: { label: 'Experiment running', tone: 'cyan' },
-  completed: { label: 'Completed experiment', tone: 'emerald' },
-  failed: { label: 'Failed experiment', tone: 'rose' },
-};
+function MetricTable({ rows }: { rows: ComparisonRow[] }) {
+  return <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-xs"><thead><tr className="border-b border-slate-700 text-slate-400">{['Model','Precision','Recall','F1','Accuracy','Balanced accuracy','ROC-AUC','Average precision','Threshold'].map(x => <th className="py-2 pr-3" key={x}>{x}</th>)}</tr></thead>
+    <tbody className="divide-y divide-slate-800">{rows.map(r => {
+      const standard = 'threshold' in r;
+      return <tr key={r.model}><td className="py-2 pr-3 font-medium text-slate-100">{r.modelName}</td><td>{fmt(standard ? r.precision : undefined)}</td><td>{fmt(standard ? r.recall : undefined)}</td><td>{fmt(standard ? r.f1 : undefined)}</td><td>{fmt(standard ? r.accuracy : undefined)}</td><td>{fmt(standard ? r.balancedAccuracy : undefined)}</td><td>{fmt(r.rocAuc)}</td><td>{fmt(r.averagePrecision)}</td><td>{standard ? r.threshold.toFixed(4) : 'Not documented'}</td></tr>;
+    })}</tbody></table></div>;
+}
 
-export const ModelPerformancePage: React.FC<ModelPerformancePageProps> = ({
-  provenance,
-  activeModel,
-  activeModelLoading,
-  activeModelError,
-}) => {
-  const [selectedConfig, setSelectedConfig] = useState<FeatureConfigKey>('D');
-  const activeConfigSpec =
-    FEATURE_CONFIGURATIONS.find((c) => c.key === selectedConfig) ??
-    FEATURE_CONFIGURATIONS[3];
-
-  const currentExperimentStatus: ExperimentStatus = 'planned';
-  const statusMeta = STATUS_BADGES[currentExperimentStatus];
-
-  return (
-    <div className="animate-page-in space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <StatusBadge label="EVALUATION PENDING · NO FABRICATED METRICS" tone="amber" />
-            <StatusBadge label={statusMeta.label} tone={statusMeta.tone} />
-          </div>
-          <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-            Model Performance &amp; Leakage-Aware Evaluation
-          </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Historical research comparisons across feature configurations A–E remain separate from the single active live serving model.
-          </p>
-        </div>
-      </div>
-
-      <ScientificNotice variant="warning" title="Research Transparency Notice">
-        Historical cohort metrics are not populated in this dashboard. Metric cells, confusion
-        matrix entries, ROC curves, precision–recall curves, and false-negative analyses remain
-        unavailable until verified evaluation artifacts are supplied. The active serving model is
-        described separately above.
-      </ScientificNotice>
-
-      <ResearchCard>
-        <SectionHeader title="Active serving model" subtitle="Metadata from GET /api/v1/models/active. This model is the only live inference configuration." badge={<StatusBadge label="LIVE SERVING MODEL" tone="emerald" />} />
-        {activeModelLoading ? <p role="status" className="text-xs text-slate-400">Loading serving-model metadata…</p> : activeModel ? <>
-          <div className="grid gap-x-6 sm:grid-cols-2">
-            <KeyValueRow label="Model ID" value={activeModel.model_id} mono />
-            <KeyValueRow label="Model name" value={activeModel.model_name} />
-            <KeyValueRow label="Model version" value={activeModel.model_version} />
-            <KeyValueRow label="Feature configuration" value={activeModel.feature_configuration} mono />
-            <KeyValueRow label="Ensemble members" value={String(activeModel.ensemble_members)} mono />
-            <KeyValueRow label="Calibration method" value={activeModel.calibration} />
-          </div>
-          <div className="mt-3"><p className="text-[11px] font-semibold text-slate-400">API feature names</p><ul className="mt-1 flex flex-wrap gap-1.5">{activeModel.features.map((feature) => <li key={feature} className="rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[10px] text-slate-200">{feature}</li>)}</ul></div>
-          {activeModel.test_evaluation.length === 0 ? <p className="mt-3 rounded-lg border border-slate-800 bg-slate-950/40 p-3 text-xs text-slate-400">The active-model endpoint supplies no test evaluation metrics. Historical research comparison results below are not live serving-model metrics.</p> : <div className="mt-3"><p className="text-[11px] text-slate-400">Evaluation metadata supplied by the API:</p><pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-3 text-[10px] text-slate-300">{JSON.stringify(activeModel.test_evaluation, null, 2)}</pre></div>}
-          <ScientificNotice>{activeModel.disclaimer}</ScientificNotice>
-        </> : <p role="status" className="text-xs text-amber-200">Active serving-model metadata unavailable{activeModelError ? `: ${activeModelError}` : '.'}</p>}
-      </ResearchCard>
-
-      <ScientificNotice title="Historical research comparison" >A–E feature configurations and model comparisons below describe the historical research/evaluation workspace. They are not selectable live inference models; live classification uses E_no_diameter_xgb_bootstrap12 only.</ScientificNotice>
-
-      {/* Historical Feature Configurations A-E Selector & Comparison */}
-      <ResearchCard>
-        <SectionHeader
-          title="Feature Configurations A–E"
-          subtitle="Historical research configurations for comparison; selection here does not change the live serving model."
-          badge={<Layers className="h-4 w-4 text-cyan-400" />}
-        />
-
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-          {FEATURE_CONFIGURATIONS.map((cfg) => {
-            const isActive = cfg.key === selectedConfig;
-            return (
-              <button
-                key={cfg.key}
-                type="button"
-                onClick={() => setSelectedConfig(cfg.key)}
-                className={`rounded-xl border p-3 text-left transition ${
-                  isActive
-                    ? 'border-cyan-500/60 bg-cyan-950/30'
-                    : 'border-slate-800 bg-slate-900/50 hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-semibold text-white">{cfg.name}</span>
-                </div>
-                <p className="mt-1 text-[11px] leading-snug text-slate-400">
-                  {cfg.includesHAndMoid
-                    ? 'Includes H & MOID'
-                    : 'Excludes H & MOID'}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/55 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold text-cyan-200">{activeConfigSpec.name}</h3>
-            <StatusBadge
-              label={
-                activeConfigSpec.includesHAndMoid
-                  ? 'Definition-inclusive (contains H/MOID)'
-                  : 'Leakage-safe against H/MOID'
-              }
-              tone={activeConfigSpec.includesHAndMoid ? 'violet' : 'cyan'}
-            />
-          </div>
-          <p className="mt-1.5 text-xs text-slate-300">{activeConfigSpec.description}</p>
-          <div className="mt-3 grid gap-4 md:grid-cols-2">
-            <div>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase">
-                Included features
-              </p>
-              <ul className="mt-1.5 space-y-1 text-xs text-slate-200">
-                {activeConfigSpec.includedFeatures.map((f) => (
-                  <li key={f} className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3 w-3 shrink-0 text-cyan-400" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase">
-                Excluded features
-              </p>
-              {activeConfigSpec.excludedFeatures.length > 0 ? (
-                <ul className="mt-1.5 space-y-1 text-xs text-slate-400">
-                  {activeConfigSpec.excludedFeatures.map((f) => (
-                    <li key={f}>• {f}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-1.5 text-xs text-amber-300/90">
-                  None excluded — includes H and MOID for definition benchmark only.
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </ResearchCard>
-
-      {/* Model Comparison Table */}
-      <ResearchCard>
-        <SectionHeader
-          title={`Model Comparison — ${activeConfigSpec.name}`}
-          subtitle="Original dataset has ~9.73% hazardous-labelled observations; accuracy alone must not guide model selection."
-          badge={<StatusBadge label="Not Evaluated" tone="slate" />}
-        />
-
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-800 text-[11px] text-slate-400">
-                <th className="py-2.5 pr-4">Model</th>
-                <th className="py-2.5 pr-3">Precision</th>
-                <th className="py-2.5 pr-3">Recall</th>
-                <th className="py-2.5 pr-3">F1-score</th>
-                <th className="py-2.5 pr-3">ROC-AUC</th>
-                <th className="py-2.5 pr-3">PR-AUC</th>
-                <th className="py-2.5 pr-3">Accuracy</th>
-                <th className="py-2.5 pr-3">Balanced Acc.</th>
-                <th className="py-2.5 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/70">
-              {PLANNED_MODELS.map((model) => (
-                <tr key={model.id} className="hover:bg-slate-900/40">
-                  <td className="py-3 pr-4 font-semibold text-slate-100">{model.name}</td>
-                  <td className="font-mono-tabular py-3 pr-3 text-slate-500">Not evaluated</td>
-                  <td className="font-mono-tabular py-3 pr-3 text-slate-500">Not evaluated</td>
-                  <td className="font-mono-tabular py-3 pr-3 text-slate-500">Not evaluated</td>
-                  <td className="font-mono-tabular py-3 pr-3 text-slate-500">Not evaluated</td>
-                  <td className="font-mono-tabular py-3 pr-3 text-slate-500">Not evaluated</td>
-                  <td className="font-mono-tabular py-3 pr-3 text-slate-500">Not evaluated</td>
-                  <td className="font-mono-tabular py-3 pr-3 text-slate-500">Not evaluated</td>
-                  <td className="py-3 text-right">
-                    <StatusBadge label="Planned" tone="slate" />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </ResearchCard>
-
-      {/* Confusion Matrix + ROC / PR Curves */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <ResearchCard>
-          <SectionHeader
-            title="Confusion Matrix"
-            subtitle="Evaluation cohort & classification threshold: Not evaluated."
-          />
-          <div className="grid grid-cols-2 gap-2.5 text-center">
-            <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3">
-              <p className="text-[10px] text-slate-400 uppercase">True Negative (TN)</p>
-              <p className="font-mono-tabular mt-1 text-sm font-semibold text-slate-500">
-                Unavailable
-              </p>
-            </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3">
-              <p className="text-[10px] text-slate-400 uppercase">False Positive (FP)</p>
-              <p className="font-mono-tabular mt-1 text-sm font-semibold text-slate-500">
-                Unavailable
-              </p>
-            </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3">
-              <p className="text-[10px] text-slate-400 uppercase">False Negative (FN)</p>
-              <p className="font-mono-tabular mt-1 text-sm font-semibold text-slate-500">
-                Unavailable
-              </p>
-            </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3">
-              <p className="text-[10px] text-slate-400 uppercase">True Positive (TP)</p>
-              <p className="font-mono-tabular mt-1 text-sm font-semibold text-slate-500">
-                Unavailable
-              </p>
-            </div>
-          </div>
-          <p className="mt-3 text-[11px] text-slate-400">
-            Populated only from untouched asteroid-grouped test predictions.
-          </p>
-        </ResearchCard>
-
-        <ResearchCard className="flex flex-col justify-between">
-          <SectionHeader
-            title="ROC Curve"
-            subtitle="True Positive Rate vs. False Positive Rate from held-out scores."
-          />
-          <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-slate-700 bg-slate-900/40 px-4 py-10 text-center">
-            <BarChart3 className="h-7 w-7 text-slate-600" />
-            <p className="mt-2 text-xs font-semibold text-slate-300">
-              ROC curve — awaiting evaluation
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500">
-              ROC-AUC: Not evaluated
-            </p>
-          </div>
-        </ResearchCard>
-
-        <ResearchCard className="flex flex-col justify-between">
-          <SectionHeader
-            title="Precision–Recall Curve"
-            subtitle={`PR baseline equals hazardous prevalence of evaluation cohort (~${REFERENCE_DATASET_AUDIT.hazardousPrevalencePercent}% in full CSV).`}
-          />
-          <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-slate-700 bg-slate-900/40 px-4 py-10 text-center">
-            <BarChart3 className="h-7 w-7 text-slate-600" />
-            <p className="mt-2 text-xs font-semibold text-slate-300">
-              Precision–recall curve — awaiting evaluation
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500">
-              PR-AUC: Not evaluated
-            </p>
-          </div>
-        </ResearchCard>
-      </div>
-
-      {/* Group-Aware Split Verification + False-Negative Analysis */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <ResearchCard>
-          <SectionHeader
-            title="Group-Aware Split Verification"
-            subtitle="Repeated observations of the same asteroid ID must never span training and test partitions."
-            badge={<GitMerge className="h-4 w-4 text-cyan-400" />}
-          />
-          <KeyValueRow label="Grouping key" value="Original asteroid ID (`id`)" />
-          <KeyValueRow label="Split strategy" value="StratifiedGroupKFold (planned)" />
-          <KeyValueRow label="Training observations" value="Not evaluated" muted />
-          <KeyValueRow label="Validation observations" value="Not evaluated" muted />
-          <KeyValueRow label="Test observations" value="Not evaluated" muted />
-          <KeyValueRow label="Unique asteroid IDs per split" value="Not evaluated" muted />
-          <KeyValueRow
-            label="Overlapping asteroid IDs between splits"
-            value="Not verified (0 required for valid split)"
-            muted
-          />
-          <KeyValueRow label="Group split verification status" value="Pending split audit" muted />
-        </ResearchCard>
-
-        <ResearchCard>
-          <SectionHeader
-            title="False-Negative Analysis"
-            subtitle="Inspecting missed hazardous-labelled observations once held-out evaluation completes."
-            badge={<ShieldAlert className="h-4 w-4 text-amber-400" />}
-          />
-          <KeyValueRow label="False-negative count" value="Not available" muted />
-          <KeyValueRow label="False-negative rate" value="Not available" muted />
-          <KeyValueRow label="Hazardous-class recall" value="Not available" muted />
-          <KeyValueRow label="Missed asteroid IDs &amp; original rows" value="Not available" muted />
-          <KeyValueRow
-            label="Breakdown by diameter / velocity / orbital regime"
-            value="Not available"
-            muted
-          />
-          <KeyValueRow
-            label="Associated model &amp; feature configuration"
-            value={activeConfigSpec.name}
-          />
-        </ResearchCard>
-      </div>
-
-      {/* Experiment Metadata & Lifecycle States */}
-      <ResearchCard>
-        <SectionHeader
-          title="Experiment Metadata &amp; Lifecycle"
-          subtitle="Audit trail required to mark any experiment as completed."
-          badge={<Clock className="h-4 w-4 text-violet-400" />}
-        />
-        <div className="grid gap-6 md:grid-cols-2">
-          <div>
-            <KeyValueRow
-              label="Dataset SHA-256"
-              value={provenance.sha256 ?? 'Unavailable (awaiting raw CSV bytes)'}
-              mono={Boolean(provenance.sha256)}
-              muted={!provenance.sha256}
-            />
-            <KeyValueRow label="Dataset revision" value={provenance.fileName ?? 'neo (3).csv'} mono />
-            <KeyValueRow label="Split strategy" value="StratifiedGroupKFold (planned)" />
-            <KeyValueRow label="Grouping key" value="id (Original asteroid ID)" mono />
-            <KeyValueRow label="Selected feature configuration" value={activeConfigSpec.name} />
-            <KeyValueRow label="Model name &amp; version" value="Unavailable" muted />
-          </div>
-          <div>
-            <KeyValueRow label="Hyperparameter configuration" value="Unavailable" muted />
-            <KeyValueRow label="Random seed" value="Unavailable" muted />
-            <KeyValueRow label="Classification threshold" value="Unavailable" muted />
-            <KeyValueRow label="Calibration method" value="Unavailable" muted />
-            <KeyValueRow label="Evaluation timestamp" value="Unavailable" muted />
-            <KeyValueRow label="Model artifact version" value="Unavailable" muted />
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3 text-[11px] text-slate-400">
-          <span>Experiment lifecycle states:</span>
-          <StatusBadge label="Planned experiment" tone="slate" />
-          <StatusBadge label="Experiment running" tone="cyan" />
-          <StatusBadge label="Completed experiment" tone="emerald" />
-          <StatusBadge label="Failed experiment" tone="rose" />
-        </div>
-      </ResearchCard>
-    </div>
-  );
+export const ModelPerformancePage: React.FC<Props> = ({ activeModel, activeModelLoading, activeModelError }) => {
+  const [data, setData] = useState<MatchedCohortEvaluationResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [evaluationLoading, setEvaluationLoading] = useState(true);
+  const [config, setConfig] = useState('A');
+  useEffect(() => {
+    getMatchedCohortEvaluation()
+      .then(setData)
+      .catch(e => setError(String(e)))
+      .finally(() => setEvaluationLoading(false));
+  }, []);
+  const rows = useMemo(() => data?.results.filter(r => r.config === config) ?? [], [data, config]);
+  const chart = rows.find(r => r.model === 'xgb') ?? rows[0];
+  const selectedAblations = data?.ablations.filter(r => r.config === 'D_no_diameter' || r.config === 'E_no_diameter') ?? [];
+  const ablationConfigs = ['D_no_diameter', 'E_no_diameter'];
+  return <div className="animate-page-in space-y-5">
+    <div><div className="mb-2 flex gap-2"><StatusBadge label="HISTORICAL RESEARCH EVALUATION" tone="cyan"/><StatusBadge label="MATCHED COHORT · 7,265 ROWS · 1,103 ASTEROIDS" tone="emerald"/></div><h1 className="text-2xl font-bold text-white">Model Performance</h1><p className="mt-1 text-xs text-slate-400">Saved historical prediction results. The dataset-label probability is not actual impact probability.</p></div>
+    <ResearchCard><SectionHeader title="Active serving model" subtitle="Live inference metadata remains separate from historical evaluation." badge={<StatusBadge label="LIVE SERVING MODEL" tone="emerald"/>}/>
+      {activeModelLoading ? <p role="status" className="text-xs text-slate-400">Loading serving-model metadata…</p> : activeModel ? <><div className="grid sm:grid-cols-2"><KeyValueRow label="Model ID" value={activeModel.model_id} mono/><KeyValueRow label="Model name" value={activeModel.model_name}/><KeyValueRow label="Model version" value={activeModel.model_version}/><KeyValueRow label="Feature configuration" value={activeModel.feature_configuration}/><KeyValueRow label="Ensemble members" value={String(activeModel.ensemble_members)}/></div><p className="mb-3 text-xs text-slate-400">{activeModel.test_evaluation.length === 0 ? 'The active-model endpoint supplies no test evaluation metrics. Historical research comparison results below are not live serving-model metrics.' : 'Evaluation metadata supplied by the active-model endpoint.'}</p><ScientificNotice>{activeModel.disclaimer}</ScientificNotice></> : <p role="status" className="text-xs text-amber-200">Active serving-model metadata unavailable{activeModelError ? `: ${activeModelError}` : '.'}</p>}
+      <p className="mt-2 text-xs text-slate-400">The active E_no_diameter_xgb_bootstrap12 model was not evaluated by these historical comparisons.</p><ScientificNotice title="Historical research comparison">A–E feature configurations and model comparisons are not selectable live inference models; live classification uses E_no_diameter_xgb_bootstrap12 only.</ScientificNotice></ResearchCard>
+    <ResearchCard><SectionHeader title="Feature Configurations A–E" subtitle="Historical research configurations for comparison; selection here does not change the live serving model."/><p className="text-xs text-slate-400">Historical research comparison results are distinct from live serving. Configurations B and C remain unavailable without verified prediction files.</p></ResearchCard>
+    {evaluationLoading && <p role="status" className="text-sm text-slate-400">Loading matched-cohort evaluation results…</p>}
+    {error && <ScientificNotice variant="warning" title="Evaluation artifacts unavailable">{error}. The dashboard could not validate its checked-in evaluation data.</ScientificNotice>}
+    {data && <>
+      <ResearchCard><SectionHeader title="Matched-cohort provenance" subtitle={data.source}/><div className="grid md:grid-cols-2"><KeyValueRow label="Cohort" value={data.cohort.designation}/><KeyValueRow label="Observations / asteroid IDs" value={`${data.cohort.observations.toLocaleString()} / ${data.cohort.asteroids.toLocaleString()}`}/><KeyValueRow label="Train / test asteroid counts" value={`${data.cohort.trainingAsteroids.toLocaleString()} / ${data.cohort.asteroids.toLocaleString()}`}/><KeyValueRow label="Processed cohort SHA-256" value={data.cohort.processedSha256} mono/></div><ScientificNotice variant="warning">{data.disclosure}</ScientificNotice><p className="mt-2 text-xs text-slate-400">Artifact hashes, source filenames, split manifests, and evaluation reports are recorded in backend/results/evaluation/matched_cohort/source_hashes.json.</p></ResearchCard>
+      <ResearchCard><SectionHeader title="Standard historical comparisons" subtitle="A/D/E matched-cohort research predictions; threshold metrics use the authoritative training-OOF threshold report."/><div className="mb-4 flex flex-wrap gap-2">{['A','B','C','D','E'].map(c => <button key={c} onClick={() => setConfig(c)} className={`rounded border px-3 py-1.5 text-xs ${config === c ? 'border-cyan-400 bg-cyan-950 text-cyan-100' : 'border-slate-700 text-slate-300'}`}>Configuration {c}{['A','D','E'].includes(c) ? '' : ' · unavailable'}</button>)}</div>{rows.length ? <><MetricTable rows={rows}/><div className="mt-3 grid gap-2 md:grid-cols-2">{rows.map(r=><p key={r.model} className="break-all rounded border border-slate-800 p-2 text-[10px] text-slate-500">{r.modelName} · {r.sourceFile} · SHA-256 {r.sourceSha256} · threshold {r.threshold?.toFixed(6)} ({r.thresholdSource})</p>)}</div></> : <p className="text-sm text-amber-200">Configuration {config} unavailable: {config === 'B' || config === 'C' ? data.unavailable[config] : 'No verified prediction files.'}</p>}</ResearchCard>
+      {chart && <><div className="grid gap-4 lg:grid-cols-3"><ResearchCard><SectionHeader title="Confusion matrix" subtitle={`${chart.config} · ${chart.modelName} · ${chart.observations.toLocaleString()} observations · ${chart.asteroids.toLocaleString()} asteroids`}/>{chart.confusion ? <div className="grid grid-cols-2 gap-2 text-center text-xs">{[['True negative',chart.confusion.tn],['False positive',chart.confusion.fp],['False negative',chart.confusion.fn],['True positive',chart.confusion.tp]].map(([k,v])=><div key={k} className="rounded border border-slate-700 bg-slate-950 p-3"><p className="text-slate-400">{k}</p><strong className="text-lg text-white">{v}</strong></div>)}</div> : <p className="text-xs text-slate-400">Threshold-dependent confusion matrix unavailable.</p>}</ResearchCard><ResearchCard><SectionHeader title="ROC curve" subtitle={`ROC-AUC ${chart.rocAuc.toFixed(4)} · ${chart.config} ${chart.modelName}`}/><CurvePlot curve={chart.roc} kind="roc" title="Matched-cohort ROC coordinates"/></ResearchCard><ResearchCard><SectionHeader title="Precision–Recall curve" subtitle={`Average Precision ${chart.averagePrecision.toFixed(4)} · ${chart.config} ${chart.modelName}`}/><CurvePlot curve={chart.pr} kind="pr" title="Matched-cohort precision–recall coordinates"/></ResearchCard></div><ResearchCard><SectionHeader title="False-negative analysis" subtitle={`${chart.config} · ${chart.modelName} · training-OOF threshold ${chart.threshold?.toFixed(4) ?? 'unavailable'}`}/><div className="grid sm:grid-cols-3"><KeyValueRow label="False negatives" value={String(chart.falseNegativeCount ?? 'Unavailable')}/><KeyValueRow label="False-negative rate" value={fmt(chart.falseNegativeRate)}/><KeyValueRow label="Threshold source" value={chart.thresholdSource ?? 'Unavailable'}/></div></ResearchCard></>}
+      <ResearchCard><SectionHeader title="No-diameter ablation research" subtitle="Ranking metrics and score curves are shown. Predicted-class thresholds are not inferred; confusion matrices remain unavailable."/>{ablationConfigs.map(cfg=><div key={cfg} className="mb-5 border-b border-slate-800 pb-4"><h3 className="mb-2 text-sm font-semibold text-white">{cfg}</h3><MetricTable rows={selectedAblations.filter(r=>r.config===cfg)}/><div className="mt-3 grid gap-4 md:grid-cols-2">{selectedAblations.filter(r=>r.config===cfg).map(r=><div key={r.model}><p className="mb-1 break-all text-[10px] text-slate-500">{r.modelName} · {r.observations.toLocaleString()} observations · {r.asteroids.toLocaleString()} asteroids · {r.sourceFile} · SHA-256 {r.sourceSha256}</p><CurvePlot curve={r.roc} kind="roc" title={`ROC-AUC ${r.rocAuc.toFixed(4)}`}/><CurvePlot curve={r.pr} kind="pr" title={`Average Precision ${r.averagePrecision.toFixed(4)}`}/></div>)}</div></div>)}</ResearchCard>
+      <ResearchCard><SectionHeader title="Calibration research" subtitle="Separate grouped calibration fit/test cohort; not live serving-model validation."/><p className="mb-3 text-xs text-slate-300">{data.calibration.method}; evaluation cohort: 1,103 asteroid IDs. Metrics below are verified from the calibration protocol report.</p><div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead><tr className="text-slate-400">{['Variant','ROC-AUC','Average precision','Brier score','Log loss','ECE'].map(x=><th className="py-2 pr-3" key={x}>{x}</th>)}</tr></thead><tbody>{data.calibration.variants.filter(v=>v.variant==='raw'||v.variant==='platt').map(v=><tr key={v.variant} className="border-t border-slate-800"><td className="py-2 pr-3">{v.variant}</td><td>{fmt(v.rocAuc)}</td><td>{fmt(v.averagePrecision)}</td><td>{fmt(v.brierScore)}</td><td>{fmt(v.logLoss)}</td><td>{fmt(v.ece)}</td></tr>)}</tbody></table></div><p className="mt-3 text-xs text-slate-400">{data.calibration.limitations}</p><p className="mt-1 break-all text-[10px] text-slate-500">Prediction file: {data.calibration.sourceFile} · SHA-256: {data.calibration.predictionSha256}</p></ResearchCard>
+    </>}
+  </div>;
 };

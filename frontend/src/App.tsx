@@ -369,7 +369,7 @@ export function App() {
           />
         );
       case 'performance':
-        return <ModelPerformancePage provenance={provenance} activeModel={activeModel} activeModelLoading={activeModelLoading} activeModelError={activeModelError} />;
+        return <ModelPerformancePage activeModel={activeModel} activeModelLoading={activeModelLoading} activeModelError={activeModelError} />;
       case 'orbital':
         return (
           <OrbitalVisualizationPage

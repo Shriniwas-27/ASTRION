@@ -1,0 +1,100 @@
+{
+  "model": "XGBoost",
+  "configuration": "E_no_diameter",
+  "feature_names": [
+    "relative_velocity",
+    "miss_distance",
+    "eccentricity",
+    "inclination",
+    "semi_major_axis",
+    "perihelion_distance",
+    "orbital_period",
+    "velocity_distance"
+  ],
+  "split_seed_outer": 42,
+  "split_seed_inner": 43,
+  "split_method": "Nested StratifiedGroupKFold: 5 outer folds, first fold untouched test; 4 inner folds on remaining outer trainval, first fold calibration; remaining core train",
+  "counts": {
+    "core": {
+      "rows": 21796,
+      "asteroids": 3314,
+      "positive_rows": 2707,
+      "positive_asteroids": 438
+    },
+    "calibration": {
+      "rows": 7265,
+      "asteroids": 1104,
+      "positive_rows": 902,
+      "positive_asteroids": 145
+    },
+    "test": {
+      "rows": 7265,
+      "asteroids": 1103,
+      "positive_rows": 902,
+      "positive_asteroids": 145
+    }
+  },
+  "group_overlap": {
+    "core_calibration": 0,
+    "core_test": 0,
+    "calibration_test": 0
+  },
+  "core_cv_pr_auc": 0.30473294133174406,
+  "best_params": {
+    "clf__n_estimators": 200,
+    "clf__max_depth": 5,
+    "clf__learning_rate": 0.05
+  },
+  "calibration_methods": [
+    "Platt logistic scaling on logit(mean asteroid score)",
+    "Isotonic regression on mean asteroid score"
+  ],
+  "calibration_fit_unit": "one mean observation score per asteroid ID",
+  "test_results": [
+    {
+      "variant": "raw",
+      "asteroid_n": 1103,
+      "positive_asteroids": 145,
+      "prevalence": 0.1314596554850408,
+      "pr_auc": 0.3889547119511676,
+      "roc_auc": 0.7916852638398963,
+      "brier_score": 0.16682545840740204,
+      "log_loss": 0.4798039251181878,
+      "ece_10_quantile_bins": 0.2066892755765836
+    },
+    {
+      "variant": "platt",
+      "asteroid_n": 1103,
+      "positive_asteroids": 145,
+      "prevalence": 0.1314596554850408,
+      "pr_auc": 0.3889547119511676,
+      "roc_auc": 0.7916852638398963,
+      "brier_score": 0.09808069604590135,
+      "log_loss": 0.3198819543749655,
+      "ece_10_quantile_bins": 0.019766107069340143
+    },
+    {
+      "variant": "isotonic",
+      "asteroid_n": 1103,
+      "positive_asteroids": 145,
+      "prevalence": 0.1314596554850408,
+      "pr_auc": 0.3233847912530705,
+      "roc_auc": 0.7850478727233461,
+      "brier_score": 0.1006418913602829,
+      "log_loss": 0.3830687127620079,
+      "ece_10_quantile_bins": 0.030067968422273404
+    },
+    {
+      "variant": "calibration_prevalence_baseline",
+      "asteroid_n": 1103,
+      "positive_asteroids": 145,
+      "prevalence": 0.1314596554850408,
+      "pr_auc": 0.1314596554850408,
+      "roc_auc": 0.5,
+      "brier_score": 0.11417802864383537,
+      "log_loss": 0.3891521240362091,
+      "ece_10_quantile_bins": 0.0001190757748958382
+    }
+  ],
+  "limitations": "One fixed grouped partition; calibration methods are compared on the same held-out test set and should be interpreted as evaluation, not selected and re-reported as an unbiased best-method estimate. Calibration is for the dataset hazardous label, not impact probability."
+}

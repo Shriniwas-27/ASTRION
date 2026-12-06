@@ -22,6 +22,110 @@ export const BACKEND_CONFIG = {
   servedModelId: SERVED_MODEL_ID,
 };
 
+export type MatchedCohortStandardConfig = 'A' | 'D' | 'E';
+export type MatchedCohortAblationConfig = 'D_no_diameter' | 'E_no_diameter';
+export type MatchedCohortModelId = 'logreg' | 'rf' | 'xgb' | 'lgbm';
+
+export interface MatchedCohort {
+  designation: 'Matched orbital cohort';
+  observations: 7265;
+  asteroids: 1103;
+  trainingAsteroids: 4418;
+  processedSha256: string;
+}
+
+export interface RocCurve {
+  fpr: number[];
+  tpr: number[];
+  thresholds: Array<number | null>;
+}
+
+export interface PrecisionRecallCurve {
+  precision: number[];
+  recall: number[];
+  thresholds: number[];
+}
+
+export interface MatchedCohortConfusionMatrix {
+  tn: number;
+  fp: number;
+  fn: number;
+  tp: number;
+}
+
+interface MatchedCohortComparisonBase {
+  model: MatchedCohortModelId;
+  modelName: string;
+  cohort: 'Matched-cohort research prediction results';
+  observations: 7265;
+  asteroids: 1103;
+  positiveObservations: number;
+  rocAuc: number;
+  averagePrecision: number;
+  roc: RocCurve;
+  pr: PrecisionRecallCurve;
+  sourceFile: string;
+  sourceSha256: string;
+}
+
+export interface MatchedCohortStandardComparison extends MatchedCohortComparisonBase {
+  config: MatchedCohortStandardConfig;
+  threshold: number;
+  thresholdSource: string;
+  precision: number;
+  recall: number;
+  f1: number;
+  accuracy: number;
+  balancedAccuracy: number;
+  confusion: MatchedCohortConfusionMatrix;
+  falseNegativeCount: number;
+  falseNegativeRate: number;
+}
+
+export interface MatchedCohortAblationComparison extends MatchedCohortComparisonBase {
+  config: MatchedCohortAblationConfig;
+}
+
+export interface EvaluationSourceHash {
+  file: string;
+  bytes: number;
+  sha256: string;
+  source: string;
+}
+
+export interface CalibrationVariant {
+  variant: string;
+  asteroids: 1103;
+  rocAuc: number;
+  averagePrecision: number;
+  brierScore: number;
+  logLoss: number;
+  ece: number;
+}
+
+export interface MatchedCohortCalibration {
+  variants: CalibrationVariant[];
+  cohortAsteroids: 1103;
+  method: string;
+  limitations: string;
+  sourceFile: string;
+  sourceRows: 1103;
+  fitSourceFile: string;
+  predictionSha256: string;
+  protocolSourceFile: string;
+}
+
+export interface MatchedCohortEvaluationResponse {
+  source: string;
+  cohort: MatchedCohort;
+  disclosure: string;
+  unavailable: Record<'B' | 'C', string>;
+  results: MatchedCohortStandardComparison[];
+  ablations: MatchedCohortAblationComparison[];
+  calibration: MatchedCohortCalibration;
+  sourceHashes: EvaluationSourceHash[];
+}
+
 export type ApiErrorKind =
   | 'http'
   | 'network'
@@ -134,12 +238,157 @@ function invalidResponse(endpoint: string): never {
   });
 }
 
+function isRocCurve(value: unknown): value is RocCurve {
+  if (!record(value) || !Array.isArray(value.fpr) || !Array.isArray(value.tpr) ||
+      !Array.isArray(value.thresholds) || value.fpr.length === 0 ||
+      value.fpr.length !== value.tpr.length || value.fpr.length !== value.thresholds.length) return false;
+  return value.fpr.every(isUnitIntervalNumber) && value.tpr.every(isUnitIntervalNumber) &&
+    value.thresholds.every((threshold) => threshold === null || isUnitIntervalNumber(threshold));
+}
+
+function isPrecisionRecallCurve(value: unknown): value is PrecisionRecallCurve {
+  if (!record(value) || !Array.isArray(value.precision) || !Array.isArray(value.recall) ||
+      !Array.isArray(value.thresholds) || value.precision.length === 0 ||
+      value.precision.length !== value.recall.length || value.thresholds.length + 1 !== value.precision.length) return false;
+  return value.precision.every(isUnitIntervalNumber) && value.recall.every(isUnitIntervalNumber) &&
+    value.thresholds.every(isUnitIntervalNumber);
+}
+
+const EVALUATION_MODEL_NAMES: Record<MatchedCohortModelId, string> = {
+  logreg: 'Logistic Regression',
+  rf: 'Random Forest',
+  xgb: 'XGBoost',
+  lgbm: 'LightGBM',
+};
+
+function isMatchedModel(value: unknown): value is MatchedCohortModelId {
+  return value === 'logreg' || value === 'rf' || value === 'xgb' || value === 'lgbm';
+}
+
+function isMatchedCohortComparisonBase(value: unknown): value is MatchedCohortComparisonBase {
+  if (!record(value) || !isMatchedModel(value.model)) return false;
+  return value.modelName === EVALUATION_MODEL_NAMES[value.model] &&
+    value.cohort === 'Matched-cohort research prediction results' && value.observations === 7265 &&
+    value.asteroids === 1103 && isSafeNonNegativeInteger(value.positiveObservations) &&
+    value.positiveObservations <= 7265 && isUnitIntervalNumber(value.rocAuc) &&
+    isUnitIntervalNumber(value.averagePrecision) && isRocCurve(value.roc) &&
+    isPrecisionRecallCurve(value.pr) && typeof value.sourceFile === 'string' && value.sourceFile.length > 0 &&
+    isSha256(value.sourceSha256);
+}
+
+function isStandardComparison(value: unknown): value is MatchedCohortStandardComparison {
+  if (!isMatchedCohortComparisonBase(value) || !record(value) ||
+      !(value.config === 'A' || value.config === 'D' || value.config === 'E')) return false;
+  const confusion = value.confusion;
+  if (!record(confusion) || !['tn', 'fp', 'fn', 'tp'].every((key) => isSafeNonNegativeInteger(confusion[key]))) return false;
+  const tn = confusion.tn as number;
+  const fp = confusion.fp as number;
+  const fn = confusion.fn as number;
+  const tp = confusion.tp as number;
+  const positives = fn + tp;
+  const falseNegativeRate = value.falseNegativeRate;
+  const metrics = [value.precision, value.recall, value.f1, value.accuracy, value.balancedAccuracy];
+  return isUnitIntervalNumber(value.threshold) && typeof value.thresholdSource === 'string' &&
+    value.thresholdSource.includes('threshold_from_training_oof') && metrics.every(isUnitIntervalNumber) &&
+    isSafeNonNegativeInteger(value.falseNegativeCount) && value.falseNegativeCount === fn &&
+    isUnitIntervalNumber(falseNegativeRate) && positives === value.positiveObservations &&
+    tn + fp + fn + tp === 7265 && positives > 0 &&
+    Math.abs(falseNegativeRate - fn / positives) < 1e-12;
+}
+
+function isAblationComparison(value: unknown): value is MatchedCohortAblationComparison {
+  if (!isMatchedCohortComparisonBase(value) || !record(value) ||
+      !(value.config === 'D_no_diameter' || value.config === 'E_no_diameter')) return false;
+  const thresholdDependentFields = [
+    'threshold', 'thresholdSource', 'precision', 'recall', 'f1', 'accuracy',
+    'balancedAccuracy', 'confusion', 'falseNegativeCount', 'falseNegativeRate',
+  ];
+  return thresholdDependentFields.every((field) => !(field in value));
+}
+
+function isCalibrationVariant(value: unknown): value is CalibrationVariant {
+  return record(value) && typeof value.variant === 'string' && value.variant.length > 0 &&
+    value.asteroids === 1103 && isUnitIntervalNumber(value.rocAuc) &&
+    isUnitIntervalNumber(value.averagePrecision) && isUnitIntervalNumber(value.brierScore) &&
+    isNumber(value.logLoss) && value.logLoss >= 0 && isUnitIntervalNumber(value.ece);
+}
+
+function isEvaluationSourceHash(value: unknown): value is EvaluationSourceHash {
+  return record(value) && typeof value.file === 'string' && value.file.length > 0 &&
+    isSafeNonNegativeInteger(value.bytes) && value.bytes > 0 && isSha256(value.sha256) &&
+    typeof value.source === 'string' && value.source.length > 0;
+}
+
+function isMatchedCohortEvaluationResponse(value: unknown): value is MatchedCohortEvaluationResponse {
+  if (!record(value) || typeof value.source !== 'string' || value.source.length === 0 ||
+      typeof value.disclosure !== 'string' || value.disclosure.length === 0 || !record(value.cohort)) return false;
+  const cohort = value.cohort;
+  if (cohort.designation !== 'Matched orbital cohort' || cohort.observations !== 7265 || cohort.asteroids !== 1103 ||
+      cohort.trainingAsteroids !== 4418 || cohort.processedSha256 !== '52e96c4c7b880e9eeaab3fc08ca1e5af3fbbb6803f45b729578fdf0fe781725b') return false;
+
+  const unavailable = value.unavailable;
+  if (!record(unavailable) || typeof unavailable.B !== 'string' || unavailable.B.length === 0 ||
+      typeof unavailable.C !== 'string' || unavailable.C.length === 0) return false;
+
+  const results = value.results;
+  const ablations = value.ablations;
+  if (!Array.isArray(results) || results.length !== 12 || !results.every(isStandardComparison) ||
+      !Array.isArray(ablations) || ablations.length !== 8 || !ablations.every(isAblationComparison)) return false;
+  const standardRows = results as MatchedCohortStandardComparison[];
+  const ablationRows = ablations as MatchedCohortAblationComparison[];
+  const expectedStandardKeys = new Set(
+    (['A', 'D', 'E'] as const).flatMap((config) =>
+      (['logreg', 'rf', 'xgb', 'lgbm'] as const).map((model) => `${config}:${model}`)),
+  );
+  const standardKeys = new Set(standardRows.map((row) => `${row.config}:${row.model}`));
+  const expectedAblationKeys = new Set(
+    (['D_no_diameter', 'E_no_diameter'] as const).flatMap((config) =>
+      (['logreg', 'rf', 'xgb', 'lgbm'] as const).map((model) => `${config}:${model}`)),
+  );
+  const ablationKeys = new Set(ablationRows.map((row) => `${row.config}:${row.model}`));
+  if (standardKeys.size !== 12 || [...expectedStandardKeys].some((key) => !standardKeys.has(key)) ||
+      ablationKeys.size !== 8 || [...expectedAblationKeys].some((key) => !ablationKeys.has(key))) return false;
+
+  const calibration = value.calibration;
+  if (!record(calibration) || !Array.isArray(calibration.variants) || calibration.variants.length < 2 ||
+      !calibration.variants.every(isCalibrationVariant) || !calibration.variants.some((v) => v.variant === 'raw') ||
+      !calibration.variants.some((v) => v.variant === 'platt') || calibration.cohortAsteroids !== 1103 ||
+      calibration.sourceRows !== 1103 || typeof calibration.method !== 'string' || calibration.method.length === 0 ||
+      typeof calibration.limitations !== 'string' || calibration.limitations.length === 0 ||
+      typeof calibration.sourceFile !== 'string' || calibration.sourceFile.length === 0 ||
+      typeof calibration.fitSourceFile !== 'string' || calibration.fitSourceFile.length === 0 ||
+      typeof calibration.protocolSourceFile !== 'string' || calibration.protocolSourceFile.length === 0 ||
+      !isSha256(calibration.predictionSha256)) return false;
+
+  const sourceHashes = value.sourceHashes;
+  if (!Array.isArray(sourceHashes) || sourceHashes.length === 0 || !sourceHashes.every(isEvaluationSourceHash)) return false;
+  const hashRows = sourceHashes as EvaluationSourceHash[];
+  const hashes = new Map(hashRows.map((source) => [source.file, source.sha256.toLowerCase()]));
+  if (![calibration.sourceFile, calibration.fitSourceFile, calibration.protocolSourceFile].every((file) => hashes.has(file)) ||
+      hashes.get(calibration.sourceFile) !== calibration.predictionSha256.toLowerCase()) return false;
+  return [...standardRows, ...ablationRows].every(
+    (row) => hashes.get(row.sourceFile) === row.sourceSha256.toLowerCase(),
+  );
+}
+
 function isString(value: unknown): value is string {
   return typeof value === 'string';
 }
 
 function isNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isUnitIntervalNumber(value: unknown): value is number {
+  return isNumber(value) && value >= 0 && value <= 1;
+}
+
+function isSafeNonNegativeInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isSha256(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-f\d]{64}$/i.test(value);
 }
 
 function isNullableNumber(value: unknown): value is number | null {
@@ -241,6 +490,14 @@ export async function getDatasetStats(): Promise<DatasetStatsResponse> {
 export async function getActiveModel(): Promise<ActiveModelResponse> {
   const payload = await requestJson('/api/v1/models/active');
   if (!isActiveModel(payload)) return invalidResponse('/api/v1/models/active');
+  return payload;
+}
+
+/** Load and validate saved historical evaluation data from the configured FastAPI origin. */
+export async function getMatchedCohortEvaluation(): Promise<MatchedCohortEvaluationResponse> {
+  const endpoint = '/api/v1/evaluation/matched-cohort';
+  const payload = await requestJson(endpoint);
+  if (!isMatchedCohortEvaluationResponse(payload)) return invalidResponse(endpoint);
   return payload;
 }
 
