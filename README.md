@@ -1,93 +1,70 @@
 <div align="center">
 
-<img src="docs/images/astrion-cover.png" alt="ASTRION deep-space cover — asteroid and orbital paths" width="100%">
+<img src="docs/images/slides/00-cover.jpg" alt="ASTRION - physics-informed, leakage-aware and explainable machine learning for generalizable NEO hazard classification" width="100%">
 
-# ASTRION
+<br>
 
-**Physics-Informed, Leakage-Aware and Explainable Machine Learning for Generalizable Near-Earth Object Hazard Classification**
+![Status](https://img.shields.io/badge/STATUS-RESEARCH%20PROTOTYPE-5b8def?style=for-the-badge&labelColor=0b0f1a)
+![Release](https://img.shields.io/badge/RELEASE-V1.1%20LOCAL-8ea9c8?style=for-the-badge&labelColor=0b0f1a)
+![Deploy](https://img.shields.io/badge/DEPLOYMENT-LOCAL%20ONLY-3a4256?style=for-the-badge&labelColor=0b0f1a)
 
-![Status](https://img.shields.io/badge/status-academic%20research%20prototype-0b0f1a?style=flat-square&labelColor=1c1f26&color=8ea9c8)
-![Release](https://img.shields.io/badge/release-V1.1%20(local%20build)-0b0f1a?style=flat-square&labelColor=1c1f26&color=8ea9c8)
-![Python](https://img.shields.io/badge/Python-3.12-0b0f1a?style=flat-square&logo=python&logoColor=white&labelColor=1c1f26&color=8ea9c8)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.128-0b0f1a?style=flat-square&logo=fastapi&logoColor=white&labelColor=1c1f26&color=8ea9c8)
-![React](https://img.shields.io/badge/React-19-0b0f1a?style=flat-square&logo=react&logoColor=white&labelColor=1c1f26&color=8ea9c8)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.8-0b0f1a?style=flat-square&logo=typescript&logoColor=white&labelColor=1c1f26&color=8ea9c8)
-![Vite](https://img.shields.io/badge/Vite-6-0b0f1a?style=flat-square&logo=vite&logoColor=white&labelColor=1c1f26&color=8ea9c8)
-![Tailwind](https://img.shields.io/badge/Tailwind%20CSS-4-0b0f1a?style=flat-square&logo=tailwindcss&logoColor=white&labelColor=1c1f26&color=8ea9c8)
-![SQLite](https://img.shields.io/badge/SQLite-database-0b0f1a?style=flat-square&logo=sqlite&logoColor=white&labelColor=1c1f26&color=8ea9c8)
-![XGBoost](https://img.shields.io/badge/XGBoost-3.1-0b0f1a?style=flat-square&labelColor=1c1f26&color=8ea9c8)
-![SHAP](https://img.shields.io/badge/TreeSHAP-explainability-0b0f1a?style=flat-square&labelColor=1c1f26&color=8ea9c8)
+![Python](https://img.shields.io/badge/Python-3.12-0b0f1a?style=flat-square&logo=python&logoColor=white&labelColor=1c1f26&color=5b8def)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.128-0b0f1a?style=flat-square&logo=fastapi&logoColor=white&labelColor=1c1f26&color=5b8def)
+![React](https://img.shields.io/badge/React-19-0b0f1a?style=flat-square&logo=react&logoColor=white&labelColor=1c1f26&color=5b8def)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8-0b0f1a?style=flat-square&logo=typescript&logoColor=white&labelColor=1c1f26&color=5b8def)
+![Vite](https://img.shields.io/badge/Vite-6-0b0f1a?style=flat-square&logo=vite&logoColor=white&labelColor=1c1f26&color=5b8def)
+![Tailwind](https://img.shields.io/badge/Tailwind-4-0b0f1a?style=flat-square&logo=tailwindcss&logoColor=white&labelColor=1c1f26&color=5b8def)
+![SQLite](https://img.shields.io/badge/SQLite-3-0b0f1a?style=flat-square&logo=sqlite&logoColor=white&labelColor=1c1f26&color=5b8def)
+![XGBoost](https://img.shields.io/badge/XGBoost-3.1-0b0f1a?style=flat-square&labelColor=1c1f26&color=5b8def)
+![SHAP](https://img.shields.io/badge/TreeSHAP-explainable-0b0f1a?style=flat-square&labelColor=1c1f26&color=5b8def)
 
-<table>
-<tr>
-<td align="center" width="25%"><h2>90,836</h2><sub>OBSERVATION ROWS</sub></td>
-<td align="center" width="25%"><h2>27,423</h2><sub>UNIQUE ASTEROIDS</sub></td>
-<td align="center" width="25%"><h2>12</h2><sub>ENSEMBLE MEMBERS</sub></td>
-<td align="center" width="25%"><h2>8</h2><sub>LIVE MODEL FEATURES</sub></td>
-</tr>
-</table>
-
-> **ASTRION IN ONE LINE** · A local research prototype for leakage-aware, calibrated and explainable NEO catalogue-label classification.  
-> **Scientific boundary:** this is not an Earth-impact probability or collision-warning system.
-
+<br>
 
 <table>
 <tr>
-<td align="center"><b>01</b><br><a href="#1-overview">OVERVIEW</a></td>
-<td align="center"><b>02</b><br><a href="#2-problem-statement">PROBLEM</a></td>
-<td align="center"><b>03</b><br><a href="#3-the-astrion-solution">SOLUTION</a></td>
-<td align="center"><b>04</b><br><a href="#4-how-astrion-works-in-practice">WORKFLOW</a></td>
-<td align="center"><b>05</b><br><a href="#5-dataset-and-features">DATA</a></td>
-<td align="center"><b>06</b><br><a href="#6-machine-learning-pipeline">ML PIPELINE</a></td>
+<td align="center"><a href="#s01"><b>01</b><br>Overview</a></td>
+<td align="center"><a href="#s02"><b>02</b><br>Problem</a></td>
+<td align="center"><a href="#s03"><b>03</b><br>Solution</a></td>
+<td align="center"><a href="#s04"><b>04</b><br>Journey</a></td>
+<td align="center"><a href="#s05"><b>05</b><br>Data</a></td>
+<td align="center"><a href="#s06"><b>06</b><br>ML engine</a></td>
 </tr>
 <tr>
-<td align="center"><b>07</b><br><a href="#7-astrion-system-architecture">ARCHITECTURE</a></td>
-<td align="center"><b>08</b><br><a href="#8-technology-stack">STACK</a></td>
-<td align="center"><b>09</b><br><a href="#9-application-features">FEATURES</a></td>
-<td align="center"><b>10</b><br><a href="#10-api-documentation">API</a></td>
-<td align="center"><b>11</b><br><a href="#11-database-design">DATABASE</a></td>
-<td align="center"><b>12</b><br><a href="#12-model-evaluation-and-research-validation">RESULTS</a></td>
+<td align="center"><a href="#s07"><b>07</b><br>Under the hood</a></td>
+<td align="center"><a href="#s08"><b>08</b><br>Stack</a></td>
+<td align="center"><a href="#s09"><b>09</b><br>Dashboard</a></td>
+<td align="center"><a href="#s10"><b>10</b><br>API</a></td>
+<td align="center"><a href="#s11"><b>11</b><br>Database</a></td>
+<td align="center"><a href="#s12"><b>12</b><br>Results</a></td>
 </tr>
 <tr>
-<td align="center"><b>13</b><br><a href="#13-repository-structure">REPOSITORY</a></td>
-<td align="center"><b>14</b><br><a href="#14-installation-and-execution">SETUP</a></td>
-<td align="center"><b>15</b><br><a href="#15-limitations-and-future-scope">LIMITATIONS</a></td>
-<td align="center"><b>16</b><br><a href="#16-research-significance-and-responsible-use">RESEARCH VALUE</a></td>
-<td align="center"><b>17</b><br><a href="#17-team-and-acknowledgements">TEAM</a></td>
-<td align="center">✦<br>END</td>
+<td align="center"><a href="#s13"><b>13</b><br>Repo map</a></td>
+<td align="center"><a href="#s14"><b>14</b><br>Run it</a></td>
+<td align="center"><a href="#s15"><b>15</b><br>Roadmap</a></td>
+<td align="center"><a href="#s16"><b>16</b><br>Why it matters</a></td>
+<td align="center"><a href="#s17"><b>17</b><br>Team</a></td>
+<td align="center"><a href="docs/VERIFICATION_REPORT.md"><b>&#10022;</b><br>Verification</a></td>
 </tr>
 </table>
+
 </div>
 
----
+<br>
 
-> **Scientific scope — please read first.** ASTRION predicts a **dataset-defined "hazardous" label** (the Potentially Hazardous Asteroid, PHA, flag in the source dataset). Its score is **not** an impact probability, a collision probability, a physical risk estimate, a trajectory prediction, or an official NASA/ESA/CNEOS assessment. ASTRION is a research and decision-support prototype, not a planetary-defence or collision-warning system.
+> [!WARNING]
+> **Scientific scope.** ASTRION predicts a **dataset-defined "hazardous" label**. The score is **not** an impact probability, collision probability, physical risk estimate, trajectory prediction, or an official NASA/ESA/CNEOS assessment. It is a research and decision-support prototype, not a planetary-defence system.
 
-## Table of contents
+> [!NOTE]
+> Each slide below has a **Details** drop-down with the full technical text, tables and code. The name ASTRION has no official expansion in the supplied materials, so none is claimed.
 
-1. [Overview](#1-overview)
-2. [Problem statement](#2-problem-statement)
-3. [The ASTRION solution](#3-the-astrion-solution)
-4. [How ASTRION works in practice](#4-how-astrion-works-in-practice)
-5. [Dataset and features](#5-dataset-and-features)
-6. [Machine-learning pipeline](#6-machine-learning-pipeline)
-7. [ASTRION system architecture](#7-astrion-system-architecture)
-8. [Technology stack](#8-technology-stack)
-9. [Application features](#9-application-features)
-10. [API documentation](#10-api-documentation)
-11. [Database design](#11-database-design)
-12. [Model evaluation and research validation](#12-model-evaluation-and-research-validation)
-13. [Repository structure](#13-repository-structure)
-14. [Installation and execution](#14-installation-and-execution)
-15. [Limitations and future scope](#15-limitations-and-future-scope)
-16. [Research significance and responsible use](#16-research-significance-and-responsible-use)
-17. [Team and acknowledgements](#17-team-and-acknowledgements)
+<a id="s01"></a><a id="1-overview"></a>
 
----
+<div align="center">
+<img src="docs/images/slides/01-overview.jpg" alt="Slide 01: Meet ASTRION" width="100%">
+</div>
 
----
-
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 01 / 17  ·  PROJECT OVERVIEW  ━━━━━━━━━━</sub>\n</div>\n\n## 1. Overview
+<details>
+<summary><b>Full overview</b> &nbsp;&middot;&nbsp; <sub>Overview</sub></summary>
 
 **ASTRION** is a leakage-aware, explainable machine-learning research system for classifying Near-Earth Object (NEO) catalogue records as *hazardous* or *non-hazardous* using physical and orbital attributes. It combines:
 
@@ -111,11 +88,18 @@
 
 **Project status.** V1 (integrated API + frontend) and V1.1 (historical evaluation dashboard) are merged on `main`. The application runs **locally only**; there is no public deployment. See [Limitations](#15-limitations-and-future-scope).
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 02 / 17  ·  THE CHALLENGE  ━━━━━━━━━━</sub>\n</div>\n\n## 2. Problem statement
+<a id="s02"></a><a id="2-problem-statement"></a>
+
+<div align="center">
+<img src="docs/images/slides/02-problem.jpg" alt="Slide 02: The Problem" width="100%">
+</div>
+
+<details>
+<summary><b>Full problem statement</b> &nbsp;&middot;&nbsp; <sub>Problem statement</sub></summary>
 
 Near-Earth Object catalogues contain many records, each with physical and orbital measurements. A model can be trained to reproduce a catalogue hazard label, but whether its metrics mean anything depends on several things that are easy to get wrong:
 
@@ -132,11 +116,18 @@ Near-Earth Object catalogues contain many records, each with physical and orbita
 
 ASTRION does not replace, and makes no claim to match, the work of official planetary-defence agencies.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 03 / 17  ·  THE ASTRION SOLUTION  ━━━━━━━━━━</sub>\n</div>\n\n## 3. The ASTRION solution
+<a id="s03"></a><a id="3-the-astrion-solution"></a>
+
+<div align="center">
+<img src="docs/images/slides/03-solution.jpg" alt="Slide 03: The Solution" width="100%">
+</div>
+
+<details>
+<summary><b>Component-by-component table</b> &nbsp;&middot;&nbsp; <sub>The ASTRION solution</sub></summary>
 
 | # | Component | What it does | Where it lives |
 |---|---|---|---|
@@ -157,11 +148,18 @@ ASTRION does not replace, and makes no claim to match, the work of official plan
 
 Each stage hands a well-defined artifact to the next: CSV → SQLite rows → validated feature matrix → group-split train/test → trained models → saved predictions and metrics → selected serving artifacts → API responses → dashboard views.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 04 / 17  ·  LIVE CLASSIFICATION JOURNEY  ━━━━━━━━━━</sub>\n</div>\n\n## 4. How ASTRION works in practice
+<a id="s04"></a><a id="4-how-astrion-works-in-practice"></a>
+
+<div align="center">
+<img src="docs/images/slides/04-journey.jpg" alt="Slide 04: From Asteroid to Answer" width="100%">
+</div>
+
+<details>
+<summary><b>The 13-step workflow in detail</b> &nbsp;&middot;&nbsp; <sub>How ASTRION works in practice</sub></summary>
 
 <div align="center">
 <img src="docs/images/astrion-live-classification-workflow.jpg" alt="Live classification workflow" width="360">
@@ -185,11 +183,18 @@ Each stage hands a well-defined artifact to the next: CSV → SQLite rows → va
 
 **What it does not mean.** It is not the probability that the asteroid will hit Earth; it does not use or forecast any trajectory; the entropy and spread values are not confidence intervals; and the SHAP values explain one ensemble member, not the calibrated ensemble.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 05 / 17  ·  DATA FOUNDATION  ━━━━━━━━━━</sub>\n</div>\n\n## 5. Dataset and features
+<a id="s05"></a><a id="5-dataset-and-features"></a>
+
+<div align="center">
+<img src="docs/images/slides/05-data.jpg" alt="Slide 05: The Data" width="100%">
+</div>
+
+<details>
+<summary><b>Dataset, field roles and feature configurations</b> &nbsp;&middot;&nbsp; <sub>Dataset and features</sub></summary>
 
 ### 5.1 Source dataset
 
@@ -260,11 +265,18 @@ velocity_distance = relative_velocity / miss_distance
 
 No diameter, H or MOID value is fed to the live model.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 06 / 17  ·  MODEL DEVELOPMENT  ━━━━━━━━━━</sub>\n</div>\n\n## 6. Machine-learning pipeline
+<a id="s06"></a><a id="6-machine-learning-pipeline"></a>
+
+<div align="center">
+<img src="docs/images/slides/06-ml-engine.jpg" alt="Slide 06: The ML Engine" width="100%">
+</div>
+
+<details>
+<summary><b>Methodology, formulas and calibration table</b> &nbsp;&middot;&nbsp; <sub>Machine-learning pipeline</sub></summary>
 
 <div align="center">
 <img src="docs/images/astrion-offline-training-pipeline.jpg" alt="Offline research and training pipeline" width="460">
@@ -361,15 +373,22 @@ Neither is a confidence interval or a complete uncertainty decomposition. The Un
 
 `calibrated_probability ≥ 0.5 → "Hazardous"`, otherwise `"Non-Hazardous"`. Confirmed in `astrion_api/main.py` (`threshold = 0.5`) and `feature_schema.json`. It is a predefined constant; the false-negative / false-positive costs needed to justify an operational threshold have not been defined.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 07 / 17  ·  SYSTEM BLUEPRINT  ━━━━━━━━━━</sub>\n</div>\n\n## 7. ASTRION system architecture
+<a id="s07"></a><a id="7-astrion-system-architecture"></a>
+
+<div align="center">
+<img src="docs/images/slides/07-architecture.jpg" alt="Slide 07: Under the Hood" width="100%">
+</div>
 
 <div align="center">
 <img src="docs/images/astrion-system-architecture.png" alt="ASTRION system architecture overview" width="100%">
 </div>
+
+<details>
+<summary><b>Layer-by-layer architecture</b> &nbsp;&middot;&nbsp; <sub>ASTRION system architecture</sub></summary>
 
 The detailed layered view:
 
@@ -422,11 +441,18 @@ Offline pipeline ──(artifacts: joblib, JSON, CSV, SHA-256)──▶ serving 
 
 > **Reading the diagrams.** The offline pipeline diagram and the poster summarise model comparison slightly differently (the poster lists Logistic Regression, Random Forest and the XGBoost ensemble; the layered diagram also lists LightGBM, which *was* trained and compared). The code and results files are the authority. See the verification report.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 08 / 17  ·  TECHNOLOGY STACK  ━━━━━━━━━━</sub>\n</div>\n\n## 8. Technology stack
+<a id="s08"></a><a id="8-technology-stack"></a>
+
+<div align="center">
+<img src="docs/images/slides/08-stack.jpg" alt="Slide 08: Tech Stack" width="100%">
+</div>
+
+<details>
+<summary><b>Full technology table</b> &nbsp;&middot;&nbsp; <sub>Technology stack</sub></summary>
 
 Versions are taken from `backend/requirements-integration.txt` (serving runtime) and `frontend/package.json`.
 
@@ -455,11 +481,18 @@ Versions are taken from `backend/requirements-integration.txt` (serving runtime)
 
 > `backend/requirements.txt` is the **legacy research/training** dependency set (different pins; it still lists `streamlit`). Use **`requirements-integration.txt`** to run the API.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 09 / 17  ·  PRODUCT EXPERIENCE  ━━━━━━━━━━</sub>\n</div>\n\n## 9. Application features
+<a id="s09"></a><a id="9-application-features"></a>
+
+<div align="center">
+<img src="docs/images/slides/09-dashboard.jpg" alt="Slide 09: The Dashboard" width="100%">
+</div>
+
+<details>
+<summary><b>Page-by-page behaviour</b> &nbsp;&middot;&nbsp; <sub>Application features</sub></summary>
 
 Nine pages in a hash-routed React app (`#overview`, `#search`, …):
 
@@ -484,11 +517,18 @@ Behaviour worth knowing:
 
 > **Screenshots.** None are bundled yet. See the list of required screenshots in [`docs/VERIFICATION_REPORT.md`](docs/VERIFICATION_REPORT.md#5-screenshots-and-diagrams-still-needed); drop them in `docs/images/` and reference them here.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 10 / 17  ·  API REFERENCE  ━━━━━━━━━━</sub>\n</div>\n\n## 10. API documentation
+<a id="s10"></a><a id="10-api-documentation"></a>
+
+<div align="center">
+<img src="docs/images/slides/10-api.jpg" alt="Slide 10: API Reference" width="100%">
+</div>
+
+<details>
+<summary><b>Endpoint-by-endpoint reference</b> &nbsp;&middot;&nbsp; <sub>API documentation</sub></summary>
 
 Source of truth: `backend/astrion_api/main.py` (FastAPI title *ASTRION Research API*, version `0.1.0`). Base URL (local): `http://127.0.0.1:8001`. Interactive docs: `/docs`. There is **no** `GET /` route (it returns 404 by design). All asteroid-level routes use `PositiveInt` IDs; invalid values yield FastAPI's 422 validation error.
 
@@ -507,7 +547,8 @@ Source of truth: `backend/astrion_api/main.py` (FastAPI title *ASTRION Research 
 | GET | `/api/v1/asteroids/{asteroid_id}/observations/{source_row_index}/shap` | TreeSHAP for member 00 |
 | GET | `/api/v1/evaluation/matched-cohort` | Validated historical evaluation JSON |
 
-### `GET /health`
+<details>
+<summary><b><code>GET /health</code></b></summary>
 
 ```json
 { "status": "ok", "service": "ASTRION Research API",
@@ -515,7 +556,10 @@ Source of truth: `backend/astrion_api/main.py` (FastAPI title *ASTRION Research 
   "model_loaded": true, "calibrator_loaded": true, "database_available": true }
 ```
 
-### `GET /api/v1/dataset/stats`
+</details>
+
+<details>
+<summary><b><code>GET /api/v1/dataset/stats</code></b></summary>
 
 ```json
 { "status": "ok",
@@ -524,12 +568,18 @@ Source of truth: `backend/astrion_api/main.py` (FastAPI title *ASTRION Research 
   "disclaimer": "…" }
 ```
 
-### `GET /api/v1/models/active`
+</details>
+
+<details>
+<summary><b><code>GET /api/v1/models/active</code></b></summary>
 
 Returns `model_id`, `model_name`, `model_version`, `feature_configuration`, `features` (8), `ensemble_members` (12), `calibration`, `test_evaluation`, `disclaimer`.
 > `test_evaluation` currently returns `[]` because the route looks for `results/reports/calibration_protocol_seed42.json`, which lives under `results/evaluation/matched_cohort/` (see verification report).
 
-### `GET /api/v1/asteroids/{asteroid_id}`
+</details>
+
+<details>
+<summary><b><code>GET /api/v1/asteroids/&#123;asteroid_id&#125;</code></b></summary>
 
 ```json
 { "status": "ok", "asteroid_id": 0, "name": "…",
@@ -543,12 +593,18 @@ Returns `model_id`, `model_name`, `model_version`, `feature_configuration`, `fea
 `orbital`, when present, has `moid, eccentricity, inclination, semi_major_axis, perihelion_distance, orbital_period, orbit_epoch, source, retrieved_at`.
 **Errors:** `404 {status:"not_found"}`.
 
-### `GET /api/v1/asteroids/{asteroid_id}/orbit`
+</details>
+
+<details>
+<summary><b><code>GET /api/v1/asteroids/&#123;asteroid_id&#125;/orbit</code></b></summary>
 
 `{ "status":"ok", "asteroid_id":…, "orbital":{…}, "units":{moid, semi_major_axis, perihelion_distance: "AU"; orbital_period: "days"; inclination: "degrees"}, "disclaimer":"…" }`
 **Errors:** `404 {status:"not_available"}`. No propagation is performed.
 
-### `POST /api/v1/classifications`
+</details>
+
+<details>
+<summary><b><code>POST /api/v1/classifications</code></b></summary>
 
 Request:
 
@@ -584,7 +640,10 @@ Response fields (shape):
 | 422 | (FastAPI validation) | Non-positive or non-integer `asteroid_id` |
 | 500 | `schema_error` | Feature schema mismatch |
 
-### `GET /api/v1/asteroids/{asteroid_id}/observations/{source_row_index}/shap`
+</details>
+
+<details>
+<summary><b><code>GET /api/v1/asteroids/&#123;asteroid_id&#125;/observations/&#123;source_row_index&#125;/shap</code></b></summary>
 
 > **Naming caveat:** the last path segment is called `source_row_index` but is matched against the SQLite **`record_id`** of one of that asteroid's observations (not the CSV row index). Use the `record_id` returned by the asteroid-details route.
 
@@ -593,16 +652,28 @@ Response (shape): the classification metadata fields plus
 
 **Errors:** `404 not_found` (the `record_id` is not one of the asteroid's records; the message wording still says "source CSV row"), `422 missing_features` (as above), `503` if `shap` is not installed.
 
-### `GET /api/v1/evaluation/matched-cohort`
+</details>
+
+<details>
+<summary><b><code>GET /api/v1/evaluation/matched-cohort</code></b></summary>
 
 Serves `backend/results/evaluation/matched_cohort/dashboard_data.json` (~10 MB on disk; the project dossier recorded ~6.3 MB for an earlier response) **after structural and provenance validation** (12 standard results, 8 rank-only ablations, calibration block, SHA-256 hashes, fixed cohort counts).
 **Errors:** `503` — "Matched-cohort evaluation artifacts are unavailable or invalid" (file missing, bad JSON, or failed validation).
 
----
+</details>
 
----
+</details>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 11 / 17  ·  DATA STORAGE  ━━━━━━━━━━</sub>\n</div>\n\n## 11. Database design
+<br>
+
+<a id="s11"></a><a id="11-database-design"></a>
+
+<div align="center">
+<img src="docs/images/slides/11-database.jpg" alt="Slide 11: Database" width="100%">
+</div>
+
+<details>
+<summary><b>Table schemas and design notes</b> &nbsp;&middot;&nbsp; <sub>Database design</sub></summary>
 
 SQLite file `backend/database/astrion.db`, created by `backend/src/database.py`. **It is excluded from Git** (see [§14](#14-installation-and-execution)). Seven tables:
 
@@ -627,11 +698,18 @@ Integrity choices: `PRAGMA foreign_keys=ON`; parameterised SQL; `INSERT OR IGNOR
 
 **Retrieval.** The API opens a connection per request and reads observations by `asteroid_id` ordered by `record_id`, joined in code with the single orbital row. **Results storage.** `prediction_records` exists for history in the research code path (`prediction.py`); the FastAPI classification route in `main.py` does **not** write to it. Historical research metrics are stored as files under `backend/results/`, not in SQLite.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 12 / 17  ·  RESEARCH RESULTS  ━━━━━━━━━━</sub>\n</div>\n\n## 12. Model evaluation and research validation
+<a id="s12"></a><a id="12-model-evaluation-and-research-validation"></a>
+
+<div align="center">
+<img src="docs/images/slides/12-results.jpg" alt="Slide 12: Results and Validation" width="100%">
+</div>
+
+<details>
+<summary><b>All result tables and caveats</b> &nbsp;&middot;&nbsp; <sub>Model evaluation and research validation</sub></summary>
 
 Three result families exist; they use **different cohorts** and must not be mixed or presented as the live model's score.
 
@@ -692,17 +770,25 @@ Accuracy, balanced accuracy, precision, recall, F1, ROC-AUC, PR-AUC / average pr
 - Complete train-asteroid-ID manifests are not delivered, so full train/test disjointness cannot be independently reconstructed from the manifests (the protocol file does record zero overlap).
 - Calibration was assessed on one fixed partition, with a single XGBoost model.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 13 / 17  ·  REPOSITORY MAP  ━━━━━━━━━━</sub>\n</div>\n\n## 13. Repository structure
+<a id="s13"></a><a id="13-repository-structure"></a>
+
+<div align="center">
+<img src="docs/images/slides/13-repo-map.jpg" alt="Slide 13: Repo Map" width="100%">
+</div>
+
+<details>
+<summary><b>Directory tree</b> &nbsp;&middot;&nbsp; <sub>Repository structure</sub></summary>
 
 ```text
 ASTRION/
 ├── README.md                          # this file
 ├── docs/
-│   ├── images/                        # architecture + workflow diagrams
+│   ├── images/                        # diagrams + slides/ (README slide images)
+│   ├── slides/build_slides.py         # regenerates the slide images (Playwright)
 │   └── VERIFICATION_REPORT.md         # unverified items, discrepancies, screenshots needed
 ├── backend/
 │   ├── README.md                      # backend/research-stage notes
@@ -740,11 +826,18 @@ ASTRION/
 
 Not in Git by design: `backend/database/astrion.db`, `backend/data/raw/neo.csv`.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 14 / 17  ·  RUN ASTRION LOCALLY  ━━━━━━━━━━</sub>\n</div>\n\n## 14. Installation and execution
+<a id="s14"></a><a id="14-installation-and-execution"></a>
+
+<div align="center">
+<img src="docs/images/slides/14-run.jpg" alt="Slide 14: Run It Locally" width="100%">
+</div>
+
+<details open>
+<summary><b>Step-by-step setup commands</b> &nbsp;&middot;&nbsp; <sub>Installation and execution</sub></summary>
 
 ### Prerequisites
 
@@ -819,11 +912,18 @@ python scripts/smoke_test_models.py
 
 > **Tip.** Pick an asteroid that has a stored orbital record; otherwise classification correctly returns `missing_features`.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 15 / 17  ·  LIMITATIONS & ROADMAP  ━━━━━━━━━━</sub>\n</div>\n\n## 15. Limitations and future scope
+<a id="s15"></a><a id="15-limitations-and-future-scope"></a>
+
+<div align="center">
+<img src="docs/images/slides/15-roadmap.jpg" alt="Slide 15: Limits and Roadmap" width="100%">
+</div>
+
+<details>
+<summary><b>Full limitations table</b> &nbsp;&middot;&nbsp; <sub>Limitations and future scope</sub></summary>
 
 | | |
 |---|---|
@@ -833,21 +933,35 @@ python scripts/smoke_test_models.py
 | **Pending / in progress** | Populate Uncertainty page historical panels from calibration artifacts · rename SHAP route parameter to `record_id` · fix `/models/active` evaluation path · full backend CI |
 | **Future research** | Multi-seed/multi-fold outer validation with confidence intervals · evaluate the exact 12-member artifact on an untouched cohort · repeated calibration across cohorts · external temporal validation with CNEOS/ESA data · cost-based threshold analysis · expanded datasets and data integration · ensemble-level explainability |
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 16 / 17  ·  RESEARCH VALUE & RESPONSIBLE USE  ━━━━━━━━━━</sub>\n</div>\n\n## 16. Research significance and responsible use
+<a id="s16"></a><a id="16-research-significance-and-responsible-use"></a>
+
+<div align="center">
+<img src="docs/images/slides/16-why-it-matters.jpg" alt="Slide 16: Why It Matters" width="100%">
+</div>
+
+<details>
+<summary><b>Research significance</b> &nbsp;&middot;&nbsp; <sub>Research significance and responsible use</sub></summary>
 
 ASTRION's value is in **showing how to evaluate and present a hazard-label classifier honestly**: asteroid-level splits instead of row splits, explicit treatment of H/MOID/diameter leakage, calibration with reported before/after metrics, uncertainty readouts, and provenance-hashed result artifacts. It supports structured asteroid-data analysis, interpretable predictions and more transparent model evaluation, and makes asteroid information more approachable for students and researchers.
 
 It is **not** a certified planetary-defence tool. A "potentially hazardous" flag is a screening class meaning an object merits monitoring; it is not a statement that an object will impact Earth. Use ASTRION for study and method development only.
 
----
+</details>
 
----
+<br>
 
-<div align="center">\n<sub>━━━━━━━━━━  A S T R I O N  ·  SLIDE 17 / 17  ·  PEOPLE & ACKNOWLEDGEMENTS  ━━━━━━━━━━</sub>\n</div>\n\n## 17. Team and acknowledgements
+<a id="s17"></a><a id="17-team-and-acknowledgements"></a>
+
+<div align="center">
+<img src="docs/images/slides/17-team.jpg" alt="Slide 17: Team" width="100%">
+</div>
+
+<details>
+<summary><b>Team and acknowledgements</b> &nbsp;&middot;&nbsp; <sub>Team and acknowledgements</sub></summary>
 
 Taken from the project's own metadata (`frontend/src/data/researchMetadata.ts`); please confirm before publication.
 
@@ -862,3 +976,9 @@ Taken from the project's own metadata (`frontend/src/data/researchMetadata.ts`);
 Data and services referenced: NASA/JPL Small-Body Database (SBDB) and Close-Approach Data (CAD) APIs; NASA/JPL CNEOS PHA definitions.
 
 *ASTRION — a research prototype for responsible, leakage-aware NEO hazard-label classification.*
+
+</details>
+
+<br>
+
+<div align="center"><sub>ASTRION &mdash; a research prototype for responsible, leakage-aware NEO hazard-label classification.</sub></div>
