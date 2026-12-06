@@ -1,0 +1,95 @@
+{
+  "project": "ASTRION",
+  "generated_at_utc": "2026-11-30",
+  "workspace": "/mnt/data/ASTRION_research_work",
+  "baseline_github_commit": "178b5d70378a22135aeb9e3e246c185e8c1cb0ec",
+  "source_preservation": {
+    "github_main_modified": false,
+    "uploaded_handoff_modified": false,
+    "submitted_frontend_modified": false
+  },
+  "source_files": {
+    "raw_csv": {
+      "path": "data/raw/neo.csv",
+      "sha256": "61b67ccfd0c4b01b0c628ee7c9a32cba0149b5e1fe56619bbae1373bbd5b3e66",
+      "bytes": 9481964
+    },
+    "sqlite_db": {
+      "path": "database/astrion.db",
+      "sha256": "a3d3672e06474c76c63fd851f9354f68e64c155d0b7bfd361173157e2e5785ad",
+      "bytes": 11169792
+    },
+    "progress_report": {
+      "path": "ASTRION_RESEARCH_PROGRESS.md",
+      "sha256": "33b532420bc4af59f0773b18bff658f878fd4dac4fda8d8746d14aa49dab1c61"
+    }
+  },
+  "matched_cohort": {
+    "rows": 36326,
+    "unique_asteroids": 5521,
+    "train_rows": 29061,
+    "train_asteroids": 4418,
+    "test_rows": 7265,
+    "test_asteroids": 1103,
+    "positive_test_rows": 902,
+    "positive_test_asteroids": 145,
+    "sha256": "52e96c4c7b880e9eeaab3fc08ca1e5af3fbbb6803f45b729578fdf0fe781725b"
+  },
+  "new_model_artifact_counts": {
+    "matched": 12,
+    "diameter_ablation": 8,
+    "bootstrap_ensemble": 12
+  },
+  "test_results": {
+    "api_service_tests": 6,
+    "external_retrieval_parser_tests": 3,
+    "combined_passed": 9
+  },
+  "live_external_retrieval": {
+    "cad_executed": false,
+    "esa_executed": false,
+    "reason": "No outbound API connectivity in this runtime; esaneocc is not installed"
+  },
+  "frontend_integration": {
+    "patch_spec_created": true,
+    "applied_to_submitted_frontend": false,
+    "vite_build_verified": false
+  },
+  "runtime_versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "imbalanced-learn": "0.14.1",
+    "xgboost": "3.1.3",
+    "lightgbm": "4.6.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.8",
+    "shap": "0.50.0",
+    "fastapi": "0.128.2",
+    "uvicorn": "0.48.0",
+    "pydantic": "2.13.5",
+    "pytest": "9.0.2"
+  },
+  "key_artifacts": [
+    "ASTRION_RESEARCH_PROGRESS.md",
+    "notebooks/ASTRION_08_Matched_Cohort_Validation.ipynb",
+    "astrion_api/main.py",
+    "astrion_api/README.md",
+    "astrion_api/frontend_integration_patch.md",
+    "scripts/retrieve_cad.py",
+    "scripts/esa_neocc_validation.py",
+    "results/reports/matched_cohort_split_seed42.json",
+    "results/reports/matched_diameter_ablation_all_models_metrics.csv",
+    "results/reports/shap_D_no_diameter_xgb_summary.json",
+    "results/reports/shap_E_no_diameter_xgb_summary.json",
+    "results/reports/calibration_test_metrics_asteroid.csv",
+    "results/reports/bootstrap_ensemble_uncertainty_summary.json",
+    "results/reports/external_validation_status.md"
+  ],
+  "interpretation_limits": [
+    "Model score targets the static CSV hazardous label, not impact probability.",
+    "Full D/E configurations retain H-derived diameter proxies; diameter-excluded ablations are more conservative but not proven causally leakage-free.",
+    "The calibration and uncertainty results are single held-out group partitions; 12 bootstrap members are an initial ensemble.",
+    "CAD and ESA live external validation and frontend end-to-end integration remain incomplete."
+  ]
+}

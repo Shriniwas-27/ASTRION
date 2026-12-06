@@ -1,0 +1,224 @@
+[
+  {
+    "file": "test_predictions_A_logreg_matched.csv",
+    "bytes": 255838,
+    "sha256": "3144673977787d151a633087adab0434304a39a51b43738f061080794930676a",
+    "source": "results/reports/test_predictions_A_logreg_matched.csv"
+  },
+  {
+    "file": "test_predictions_A_rf_matched.csv",
+    "bytes": 190274,
+    "sha256": "098f88c6bc731e648d6d9b48a5d8f85407f507875b6fd63adf0d90c3ecd4dfee",
+    "source": "results/reports/test_predictions_A_rf_matched.csv"
+  },
+  {
+    "file": "test_predictions_A_xgb_matched.csv",
+    "bytes": 205863,
+    "sha256": "bdefb1fbb938ff39094ce61ee02caf5e6cecf9d7f713f3ef7a89d7a591087c2b",
+    "source": "results/reports/test_predictions_A_xgb_matched.csv"
+  },
+  {
+    "file": "test_predictions_A_lgbm_matched.csv",
+    "bytes": 269948,
+    "sha256": "98f254338ae5ba164f271b907939f7d92ac2c7259cda290c0e9634aa5ae88dcb",
+    "source": "results/reports/test_predictions_A_lgbm_matched.csv"
+  },
+  {
+    "file": "test_predictions_D_logreg_matched.csv",
+    "bytes": 255971,
+    "sha256": "75d2aa84f300c7c3dfe61c3c0c585819f469f3440933400ea431f3e614da76fc",
+    "source": "results/reports/test_predictions_D_logreg_matched.csv"
+  },
+  {
+    "file": "test_predictions_D_rf_matched.csv",
+    "bytes": 200245,
+    "sha256": "324c4bf8f5a86af65c0740daba24d3b0ef60595a3d574b6009e87a4331d407a1",
+    "source": "results/reports/test_predictions_D_rf_matched.csv"
+  },
+  {
+    "file": "test_predictions_D_xgb_matched.csv",
+    "bytes": 200956,
+    "sha256": "44a53cc788c3ee61a866cb4d88d10de6b725b661f2897558025600189d33a491",
+    "source": "results/reports/test_predictions_D_xgb_matched.csv"
+  },
+  {
+    "file": "test_predictions_D_lgbm_matched.csv",
+    "bytes": 269404,
+    "sha256": "ebf06751ff54e103b4253d489b34f25a639e93e61948c31290c98e4bac13103b",
+    "source": "results/reports/test_predictions_D_lgbm_matched.csv"
+  },
+  {
+    "file": "test_predictions_E_logreg_matched.csv",
+    "bytes": 256125,
+    "sha256": "c59403f1c4b3257596ffeb52c0ea1ceafcbd1d8423e6a612f1d691056784249f",
+    "source": "results/reports/test_predictions_E_logreg_matched.csv"
+  },
+  {
+    "file": "test_predictions_E_rf_matched.csv",
+    "bytes": 189356,
+    "sha256": "9478b96b8a67027a51fc4ae9d110adabf3b8b33fbecee6ff2f4236bb74174f81",
+    "source": "results/reports/test_predictions_E_rf_matched.csv"
+  },
+  {
+    "file": "test_predictions_E_xgb_matched.csv",
+    "bytes": 201409,
+    "sha256": "e1bca6185c2e77829ab1c165b7265a5168c9eca6cfb863036db65c46c28a1408",
+    "source": "results/reports/test_predictions_E_xgb_matched.csv"
+  },
+  {
+    "file": "test_predictions_E_lgbm_matched.csv",
+    "bytes": 269307,
+    "sha256": "b4d0a380c45565acf3801671e2bf5089df8e03eff9c7a01aad1f9468429be419",
+    "source": "results/reports/test_predictions_E_lgbm_matched.csv"
+  },
+  {
+    "file": "test_predictions_D_no_diameter_logreg_matched.csv",
+    "bytes": 228144,
+    "sha256": "81e93b4acd9728f62c8bd2a1c85b4c2b6e0660d75c424411e8cc31b7ff5dbac8",
+    "source": "results/reports/test_predictions_D_no_diameter_logreg_matched.csv"
+  },
+  {
+    "file": "test_predictions_D_no_diameter_rf_matched.csv",
+    "bytes": 230316,
+    "sha256": "6c2fad545f24bad1f816c04c733016962680add6e892c86dc1fb2096efde1a7e",
+    "source": "results/reports/test_predictions_D_no_diameter_rf_matched.csv"
+  },
+  {
+    "file": "test_predictions_D_no_diameter_xgb_matched.csv",
+    "bytes": 167305,
+    "sha256": "7de5ec9289ece6162c3e34a338e6325d4338475c5654d92854815c2b065f66fb",
+    "source": "results/reports/test_predictions_D_no_diameter_xgb_matched.csv"
+  },
+  {
+    "file": "test_predictions_D_no_diameter_lgbm_matched.csv",
+    "bytes": 231336,
+    "sha256": "0cc2a31954c6d354773f0d422f2306555bb700349315438cf65ede088a388ea9",
+    "source": "results/reports/test_predictions_D_no_diameter_lgbm_matched.csv"
+  },
+  {
+    "file": "test_predictions_E_no_diameter_logreg_matched.csv",
+    "bytes": 228201,
+    "sha256": "05ea9758848cb8eb5e8bef23188e3e6f692f2cd47e9a86b1efa4f10d9e9bb7f2",
+    "source": "results/reports/test_predictions_E_no_diameter_logreg_matched.csv"
+  },
+  {
+    "file": "test_predictions_E_no_diameter_rf_matched.csv",
+    "bytes": 230094,
+    "sha256": "a97e3643725d4537ed1f9865ad78d51f7dd01beef1f7812bd6d3616aa4332fa0",
+    "source": "results/reports/test_predictions_E_no_diameter_rf_matched.csv"
+  },
+  {
+    "file": "test_predictions_E_no_diameter_xgb_matched.csv",
+    "bytes": 167123,
+    "sha256": "e4dc4f6f1fa87798d577f8145d2348028bb9b1b9c423b3ac6e5267dfb772540c",
+    "source": "results/reports/test_predictions_E_no_diameter_xgb_matched.csv"
+  },
+  {
+    "file": "test_predictions_E_no_diameter_lgbm_matched.csv",
+    "bytes": 231306,
+    "sha256": "04b58a3d1987473de155ec65e1fa42040785aa92892be222cfda6ba26f68ed9b",
+    "source": "results/reports/test_predictions_E_no_diameter_lgbm_matched.csv"
+  },
+  {
+    "file": "matched_cohort_all_models_asteroid_metrics.csv",
+    "bytes": 2918,
+    "sha256": "899e2ec3901c7567934a54697fe60c987103e683fcbafecb79f31e6006cf9058",
+    "source": "results/reports/matched_cohort_all_models_asteroid_metrics.csv"
+  },
+  {
+    "file": "matched_cohort_all_models_asteroid_metrics.json",
+    "bytes": 6995,
+    "sha256": "c5372735d6003b4b6065b96efb815a8fe1344a252f71163bada199875e4c6009",
+    "source": "results/reports/matched_cohort_all_models_asteroid_metrics.json"
+  },
+  {
+    "file": "matched_cohort_split_seed42.json",
+    "bytes": 382927,
+    "sha256": "54847b75804a071fa768600b1f62ee931a4f85baffa4249738fd9c2cf78e6e22",
+    "source": "results/reports/matched_cohort_split_seed42.json"
+  },
+  {
+    "file": "split_A_group_seed42.json",
+    "bytes": 10209,
+    "sha256": "185d0f9797ffc67a37b7dc23bb16175d0ebceace07bc20daca4ff93d2e847e85",
+    "source": "results/reports/split_A_group_seed42.json"
+  },
+  {
+    "file": "split_D_group_seed42.json",
+    "bytes": 10209,
+    "sha256": "185d0f9797ffc67a37b7dc23bb16175d0ebceace07bc20daca4ff93d2e847e85",
+    "source": "results/reports/split_D_group_seed42.json"
+  },
+  {
+    "file": "split_E_group_seed42.json",
+    "bytes": 10209,
+    "sha256": "185d0f9797ffc67a37b7dc23bb16175d0ebceace07bc20daca4ff93d2e847e85",
+    "source": "results/reports/split_E_group_seed42.json"
+  },
+  {
+    "file": "matched_diameter_ablation_all_models_metrics.csv",
+    "bytes": 1722,
+    "sha256": "1e941f13f5f551e34b269385f7c89cdb631f5bc9e9638852f073b83fed0a3fb6",
+    "source": "results/reports/matched_diameter_ablation_all_models_metrics.csv"
+  },
+  {
+    "file": "matched_diameter_ablation_asteroid_metrics.csv",
+    "bytes": 488,
+    "sha256": "23bc57c912515a64f26140fb1f717e54a963489617d7fbb1d5e92da5e2b79b70",
+    "source": "results/reports/matched_diameter_ablation_asteroid_metrics.csv"
+  },
+  {
+    "file": "matched_diameter_ablation_asteroid_metrics.json",
+    "bytes": 777,
+    "sha256": "edae33d913323606f11c093b9b048e27d74fe429ea20c1f53c3bd25702457ecb",
+    "source": "results/reports/matched_diameter_ablation_asteroid_metrics.json"
+  },
+  {
+    "file": "split_D_no_diameter_group_seed42.json",
+    "bytes": 10209,
+    "sha256": "185d0f9797ffc67a37b7dc23bb16175d0ebceace07bc20daca4ff93d2e847e85",
+    "source": "results/reports/split_D_no_diameter_group_seed42.json"
+  },
+  {
+    "file": "split_E_no_diameter_group_seed42.json",
+    "bytes": 10209,
+    "sha256": "185d0f9797ffc67a37b7dc23bb16175d0ebceace07bc20daca4ff93d2e847e85",
+    "source": "results/reports/split_E_no_diameter_group_seed42.json"
+  },
+  {
+    "file": "calibration_fit_asteroid_predictions.csv",
+    "bytes": 71523,
+    "sha256": "fd33bb862cfecd3f23d0c7668208dc6340405f7c606cedccf2d06ab46eb8540f",
+    "source": "results/reports/calibration_fit_asteroid_predictions.csv"
+  },
+  {
+    "file": "calibration_test_asteroid_predictions.csv",
+    "bytes": 75748,
+    "sha256": "dad959ea7903e1de535aa2e09cbf0b5ea45f19aa2b4e81ad3c69300e0eaee201",
+    "source": "results/reports/calibration_test_asteroid_predictions.csv"
+  },
+  {
+    "file": "calibration_test_metrics_asteroid.csv",
+    "bytes": 644,
+    "sha256": "6b6755fd8aff2f481babb996a69958bfcd4cf9297e860ab63a43874d8ce43671",
+    "source": "results/reports/calibration_test_metrics_asteroid.csv"
+  },
+  {
+    "file": "calibration_protocol_seed42.json",
+    "bytes": 3060,
+    "sha256": "1ae536a521c576ab2cdf5eb025276677832972a3f0cfb9913a488077391803fa",
+    "source": "results/reports/calibration_protocol_seed42.json"
+  },
+  {
+    "file": "research_delivery_manifest.json",
+    "bytes": 3317,
+    "sha256": "9467599734287ebc5c71706f92b752d6794f61bac9cd25091fc6f4f9c80d2ce0",
+    "source": "results/reports/research_delivery_manifest.json"
+  },
+  {
+    "file": "research_source_manifest.json",
+    "bytes": 2294,
+    "sha256": "ceb0bd615d52e133149a4af8da3fdf23c8fd0e00ee7d2564b4dba936ee86babd",
+    "source": "results/reports/research_source_manifest.json"
+  }
+]

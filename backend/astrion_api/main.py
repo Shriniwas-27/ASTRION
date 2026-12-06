@@ -60,6 +60,159 @@ app.add_middleware(
 )
 
 
+def _is_finite_number(value: Any) -> bool:
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (OverflowError, TypeError, ValueError):
+        return False
+
+
+def _validate_evaluation_payload(payload: Any) -> None:
+    """Reject malformed dashboard artifacts before serving them to the UI."""
+    if not isinstance(payload, dict):
+        raise ValueError("Evaluation payload must be an object")
+    required = {"source", "cohort", "disclosure", "unavailable", "results", "ablations", "calibration", "sourceHashes"}
+    if not required.issubset(payload):
+        raise ValueError("Evaluation payload is missing required fields")
+    cohort = payload["cohort"]
+    if not isinstance(cohort, dict) or not {
+        "designation", "observations", "asteroids", "trainingAsteroids", "processedSha256"
+    }.issubset(cohort):
+        raise ValueError("Evaluation cohort metadata is malformed")
+    if (cohort["designation"] != "Matched orbital cohort" or cohort["trainingAsteroids"] != 4418
+            or not isinstance(cohort["designation"], str) or not isinstance(cohort["trainingAsteroids"], int)
+            or isinstance(cohort["trainingAsteroids"], bool) or cohort["trainingAsteroids"] <= 0):
+        raise ValueError("Evaluation cohort description is invalid")
+    if (cohort["observations"], cohort["asteroids"], cohort["processedSha256"]) != (
+        7265, 1103, "52e96c4c7b880e9eeaab3fc08ca1e5af3fbbb6803f45b729578fdf0fe781725b"
+    ):
+        raise ValueError("Evaluation cohort provenance mismatch")
+    if not all(isinstance(payload[key], str) for key in ("source", "disclosure")):
+        raise ValueError("Evaluation source metadata is malformed")
+    unavailable = payload["unavailable"]
+    if not isinstance(unavailable, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in unavailable.items()):
+        raise ValueError("Unavailable configuration metadata is malformed")
+    if not all(config in unavailable for config in ("B", "C")):
+        raise ValueError("Unavailable configuration disclosures are missing")
+
+    def validate_curve(curve: Any, x_name: str, y_name: str) -> None:
+        if not isinstance(curve, dict):
+            raise ValueError("Evaluation curve is malformed")
+        xs, ys = curve.get(x_name), curve.get(y_name)
+        if (not isinstance(xs, list) or not isinstance(ys, list) or not xs or len(xs) != len(ys)
+                or not all(_is_finite_number(v) and 0 <= v <= 1 for v in xs + ys)):
+            raise ValueError("Evaluation curve coordinates are invalid")
+        thresholds = curve.get("thresholds")
+        if thresholds is not None and (not isinstance(thresholds, list) or not all(
+            v is None or (_is_finite_number(v) and 0 <= v <= 1) for v in thresholds
+        )):
+            raise ValueError("Evaluation curve thresholds are invalid")
+
+    def validate_row(row: Any, ablation: bool) -> None:
+        required_row = {"config", "model", "modelName", "observations", "asteroids", "rocAuc", "averagePrecision",
+                        "roc", "pr", "sourceFile", "sourceSha256"}
+        if not isinstance(row, dict) or not required_row.issubset(row):
+            raise ValueError("Evaluation comparison is malformed")
+        if row["observations"] != 7265 or row["asteroids"] != 1103:
+            raise ValueError("Evaluation comparison cohort counts are invalid")
+        if not all(isinstance(row[k], str) and row[k] for k in ("config", "model", "modelName", "sourceFile")):
+            raise ValueError("Evaluation comparison identifiers are invalid")
+        if not isinstance(row["sourceSha256"], str) or len(row["sourceSha256"]) != 64 or any(
+            ch not in "0123456789abcdef" for ch in row["sourceSha256"].lower()
+        ):
+            raise ValueError("Evaluation prediction hash is invalid")
+        for key in ("rocAuc", "averagePrecision"):
+            if not _is_finite_number(row[key]) or not 0 <= row[key] <= 1:
+                raise ValueError("Evaluation ranking metric is invalid")
+        validate_curve(row["roc"], "fpr", "tpr")
+        validate_curve(row["pr"], "recall", "precision")
+        if ablation:
+            if "threshold" in row or "confusion" in row:
+                raise ValueError("Ablation comparisons must remain rank-only")
+            return
+        scalar_metrics = ("threshold", "precision", "recall", "f1", "accuracy", "balancedAccuracy", "falseNegativeRate")
+        if not all(_is_finite_number(row.get(key)) and 0 <= row[key] <= 1 for key in scalar_metrics):
+            raise ValueError("Standard comparison threshold or metric is invalid")
+        if not isinstance(row.get("thresholdSource"), str) or not row["thresholdSource"]:
+            raise ValueError("Standard comparison threshold source is missing")
+        confusion = row.get("confusion")
+        if not isinstance(confusion, dict) or not {"tn", "fp", "fn", "tp"}.issubset(confusion):
+            raise ValueError("Standard comparison confusion matrix is malformed")
+        if not all(isinstance(confusion[k], int) and not isinstance(confusion[k], bool) and confusion[k] >= 0
+                   for k in ("tn", "fp", "fn", "tp")) or sum(confusion[k] for k in ("tn", "fp", "fn", "tp")) != 7265:
+            raise ValueError("Standard comparison confusion counts are invalid")
+        if row.get("falseNegativeCount") != confusion["fn"]:
+            raise ValueError("Standard comparison false-negative count is inconsistent")
+
+    results, ablations = payload["results"], payload["ablations"]
+    if not isinstance(results, list) or len(results) != 12 or not isinstance(ablations, list) or len(ablations) != 8:
+        raise ValueError("Evaluation result set is incomplete")
+    for row in results:
+        validate_row(row, False)
+    for row in ablations:
+        validate_row(row, True)
+    expected_models = {"logreg", "rf", "xgb", "lgbm"}
+    if {(row["config"], row["model"]) for row in results} != {
+        (config, model) for config in "ADE" for model in expected_models
+    }:
+        raise ValueError("Standard evaluation comparison identifiers are incomplete")
+    if {(row["config"], row["model"]) for row in ablations} != {
+        (config, model) for config in ("D_no_diameter", "E_no_diameter") for model in expected_models
+    }:
+        raise ValueError("Ablation comparison identifiers are incomplete")
+
+    calibration = payload["calibration"]
+    if not isinstance(calibration, dict) or not {"variants", "cohortAsteroids", "method", "limitations", "sourceFile", "predictionSha256"}.issubset(calibration):
+        raise ValueError("Calibration metadata is malformed")
+    if (calibration["cohortAsteroids"] != 1103
+            or not all(isinstance(calibration[k], str) for k in ("method", "limitations", "sourceFile"))):
+        raise ValueError("Calibration cohort or description is invalid")
+    calibration_hash = calibration["predictionSha256"]
+    if not isinstance(calibration_hash, str) or len(calibration_hash) != 64 or any(
+        ch not in "0123456789abcdef" for ch in calibration_hash.lower()
+    ):
+        raise ValueError("Calibration prediction hash is invalid")
+    if not isinstance(calibration["variants"], list) or not calibration["variants"]:
+        raise ValueError("Calibration variants are missing")
+    for variant in calibration["variants"]:
+        if not isinstance(variant, dict) or not {"variant", "asteroids", "rocAuc", "averagePrecision", "brierScore", "logLoss", "ece"}.issubset(variant):
+            raise ValueError("Calibration variant is malformed")
+        if (not isinstance(variant["variant"], str) or variant["asteroids"] != 1103
+                or not all(_is_finite_number(variant.get(k)) for k in ("rocAuc", "averagePrecision", "brierScore", "logLoss", "ece"))
+                or any(not 0 <= variant[k] <= 1 for k in ("rocAuc", "averagePrecision", "brierScore", "ece"))
+                or variant["logLoss"] < 0):
+            raise ValueError("Calibration metrics are invalid")
+
+    hashes = payload["sourceHashes"]
+    if not isinstance(hashes, list) or not hashes:
+        raise ValueError("Evaluation source hashes are missing")
+    hash_map = {}
+    for item in hashes:
+        if not isinstance(item, dict) or not isinstance(item.get("file"), str) or not isinstance(item.get("sha256"), str):
+            raise ValueError("Evaluation source hash record is malformed")
+        digest = item["sha256"]
+        if len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest.lower()):
+            raise ValueError("Evaluation source hash is invalid")
+        hash_map[item["file"]] = digest.lower()
+    for row in results + ablations:
+        if hash_map.get(row["sourceFile"]) != row["sourceSha256"].lower():
+            raise ValueError("Evaluation prediction hash mismatch")
+
+
+@app.get("/api/v1/evaluation/matched-cohort")
+def matched_cohort_evaluation() -> dict[str, Any]:
+    """Serve the checked-in, reproducible evaluation artifact without filesystem inputs."""
+    artifact = ROOT / "results" / "evaluation" / "matched_cohort" / "dashboard_data.json"
+    try:
+        payload = json.loads(artifact.read_text(encoding="utf-8-sig"))
+        _validate_evaluation_payload(payload)
+        return payload
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail="Matched-cohort evaluation artifacts are unavailable or invalid") from exc
+
+
 class ClassificationRequest(BaseModel):
     asteroid_id: PositiveInt = Field(..., description="Asteroid ID from the ASTRION SQLite catalogue")
     model_id: str = Field(default="E_no_diameter_xgb_bootstrap12", description="Fixed research model release")

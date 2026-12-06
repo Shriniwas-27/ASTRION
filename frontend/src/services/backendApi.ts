@@ -244,6 +244,11 @@ export async function getActiveModel(): Promise<ActiveModelResponse> {
   return payload;
 }
 
+/** Load saved historical evaluation data from the configured FastAPI origin. */
+export async function getMatchedCohortEvaluation<T>(): Promise<T> {
+  return requestJson('/api/v1/evaluation/matched-cohort').then((payload) => payload as T);
+}
+
 export async function getAsteroidDetails(asteroidId: number): Promise<BackendAsteroidDetailsResponse> {
   positiveInteger(asteroidId, 'asteroidId');
   const path = `/api/v1/asteroids/${asteroidId}`;

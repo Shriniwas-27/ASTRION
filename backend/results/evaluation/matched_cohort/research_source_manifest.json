@@ -1,0 +1,55 @@
+{
+  "project": "ASTRION",
+  "purpose": "Research working copy; generated from uploaded handoff and original dataset",
+  "github_main_commit": "178b5d70378a22135aeb9e3e246c185e8c1cb0ec",
+  "handoff_zip": {
+    "filename": "ASTRION_handoff_v2.zip",
+    "sha256": "bbc0e872afe623c90f8d72dae06f1b034b2d1d103334d31cef036d9bff8cd89a",
+    "bytes": 15745280
+  },
+  "raw_csv": {
+    "filename": "neo (3).csv",
+    "sha256": "61b67ccfd0c4b01b0c628ee7c9a32cba0149b5e1fe56619bbae1373bbd5b3e66",
+    "bytes": 9481964
+  },
+  "sqlite_database": {
+    "filename": "astrion.db",
+    "sha256": "b49ba89b0ea4af1d3d3b8fba78f8db55a2335ed9f3156af58c02a9d012befdce",
+    "bytes": 11157504
+  },
+  "handoff_source_hashes": {
+    "api_integration.py": "80485491731474bf9746f7105c145647cb3710f052ded53f4efda0e7c60dcbd5",
+    "config.py": "ff76659a324e45db1dad3ddd40cc7756318955b442dbe3baadd8155e0e9b6d50",
+    "data_loader.py": "8e59243d4ff7ceac7f41a259901a98612f7088d0c7be8ab0adc7c837abc61266",
+    "database.py": "dade9e02c328f6de69869b4fc99a24291bbf8912295c52b3a2db504731029089",
+    "feature_engineering.py": "74757af28eee7a4b48030ea62cedb54ce8ecb4b3b5f88f524e75942e1a12cb72",
+    "model_training.py": "e7cd9091734b1a1fd29c51a851956c6c5a90467319563975d53fb820d0de3e9d",
+    "prediction.py": "ecba90c905ac20378c49c1ab3674ab128abba26affee0818d8fbcd7897e0532a",
+    "preprocessing.py": "7736c78fa6f0e1899041405849ebb048893632d40566b714f64b1ef0939e082f"
+  },
+  "matched_dataset_sha256": "52e96c4c7b880e9eeaab3fc08ca1e5af3fbbb6803f45b729578fdf0fe781725b",
+  "runtime_package_versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "imbalanced-learn": "0.14.1",
+    "xgboost": "3.1.3",
+    "lightgbm": "4.6.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.8",
+    "shap": "0.50.0"
+  },
+  "pinned_package_versions_file": "requirements.txt",
+  "original_model_artifact_smoke_test": {
+    "tested": 20,
+    "passed": 20,
+    "failed": 0
+  },
+  "matched_cohort_model_artifacts": 12,
+  "diameter_ablation_model_artifacts": 2,
+  "notes": [
+    "Original handoff and GitHub project files were not modified.",
+    "New research models were written under models_matched/ and models_ablations/.",
+    "Runtime versions differ from some requirements.txt pins; see runtime_package_versions."
+  ]
+}
